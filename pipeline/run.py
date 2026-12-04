@@ -12,7 +12,7 @@ import traceback
 import pandas as pd
 
 from . import daily, forecast, hourly, namespaces, spikes, titles
-from .common import DATA, LANGS, log, path, read_json, save_log, write_json
+from .common import DATA, LANGS, log, read_json, save, save_log, write_json
 
 
 def step(name, fn, *args):
@@ -24,6 +24,20 @@ def step(name, fn, *args):
     except Exception:
         log(f"[{name}] FAILED\n{traceback.format_exc()}")
         return None
+
+
+def write_pulse(h, r):
+    """A few kilobytes for the first screen, so it draws before the database has loaded:
+    views per hour for each language and the strongest risers right now."""
+    tot = h.groupby(["lang", "hour"])["views"].sum().unstack(0).sort_index()
+    out = {"hours": [str(t) for t in tot.index], "lines": {}, "risers": {}}
+    for lang in LANGS:
+        if lang in tot:
+            out["lines"][lang] = [None if pd.isna(v) else int(v) for v in tot[lang]]
+            top = r[(r["lang"] == lang) & (r["ratio"] >= 1.5)].nlargest(3, "score")
+            out["risers"][lang] = [{"title": t, "en": e if isinstance(e, str) else None, "ratio": float(x), "views": int(v)}
+                                   for t, e, x, v in zip(top["title"], top["en_title"], top["ratio"], top["views"])]
+    write_json("pulse.json", out)
 
 
 def main():
@@ -55,14 +69,16 @@ def main():
         s = step("spikes", spikes.daily, daily.load(days=spikes.DAYS + 10))
         if s is not None:
             s = titles.english(s, names)
-            s.to_parquet(path("spikes.parquet"), index=False, compression="zstd")
+            save(s, "spikes.parquet")
             st = spikes.stories(s)
-            st.to_parquet(path("stories.parquet"), index=False, compression="zstd")
+            save(st, "stories.parquet")
             log(f"spikes: {len(s)} spikes, {len(st)} stories in 2+ languages")
     if len(h):
         r = step("rising", spikes.rising, h)
         if r is not None and len(r):
-            titles.english(r, names).to_parquet(path("rising.parquet"), index=False, compression="zstd")
+            r = titles.english(r, names)
+            save(r, "rising.parquet")
+            step("pulse", write_pulse, h, r)
 
     # the forecast only changes when a new day arrives
     newest_day = str(d["date"].max().date()) if len(d) else None

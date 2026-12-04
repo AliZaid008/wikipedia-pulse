@@ -13,10 +13,11 @@ from urllib.parse import unquote
 import duckdb
 import pandas as pd
 
-from .common import DATA, DUMPS, HOURLY_KEEP, HOURLY_MAX_PER_RUN, HOURLY_TOP, LANGS, get, log, path
+from .common import DATA, DUMPS, HOURLY_KEEP, HOURLY_MAX_PER_RUN, HOURLY_TOP, LANGS, get, log, save
 from .namespaces import is_article
 
 FILE = os.path.join(DATA, "hourly.parquet")
+MIN_MOBILE_SHARE = 0.04
 
 
 def _url(hour):
@@ -38,13 +39,14 @@ def _parse(file, hour, ns):
     con = duckdb.connect()
     df = con.execute(f"""
         WITH raw AS (
-            SELECT split_part(wiki, '.', 1) AS lang, title, views
+            SELECT split_part(wiki, '.', 1) AS lang, title, views, wiki LIKE '%.m' AS mobile
             FROM read_csv(?, delim=' ', header=false, quote='', escape='', ignore_errors=true,
                           null_padding=true, compression='gzip',
                           columns={{'wiki':'VARCHAR','title':'VARCHAR','views':'BIGINT','size':'BIGINT'}})
             WHERE wiki IN ({', '.join("'" + w + "'" for w in wikis)}) AND views IS NOT NULL
         ), summed AS (
-            SELECT lang, title, sum(views) AS views FROM raw GROUP BY ALL
+            SELECT lang, title, sum(views) AS views, sum(views) FILTER (WHERE mobile) AS mobile_views
+            FROM raw GROUP BY lang, title
         )
         SELECT * FROM summed
         QUALIFY row_number() OVER (PARTITION BY lang ORDER BY views DESC) <= {HOURLY_TOP * 2}
@@ -52,7 +54,11 @@ def _parse(file, hour, ns):
     con.close()
     # some titles arrive percent-encoded (%C3%A9...); the API uses plain text
     df["title"] = [unquote(t) if "%" in t else t for t in df["title"]]
-    df = df.groupby(["lang", "title"], as_index=False)["views"].sum()
+    df = df.groupby(["lang", "title"], as_index=False)[["views", "mobile_views"]].sum()
+    # People read Wikipedia on phones 40-80% of the time; crawlers almost never use the mobile
+    # site. A busy page with under 4% mobile views is automated traffic.
+    share = df["mobile_views"].fillna(0) / df["views"]
+    df = df[~((df["views"] >= 200) & (share < MIN_MOBILE_SHARE))].drop(columns="mobile_views")
     df = df[[is_article(l, t, ns) for l, t in zip(df["lang"], df["title"])]]
     df = df.sort_values(["lang", "views"], ascending=[True, False]).groupby("lang").head(HOURLY_TOP)
     df.insert(0, "hour", pd.Timestamp(hour))
@@ -86,5 +92,5 @@ def update(ns):
     df["hour"] = pd.to_datetime(df["hour"])
     df = df[df["hour"] >= pd.Timestamp(wanted[-1])].drop_duplicates(["hour", "lang", "title"], keep="last")
     df = df.sort_values(["lang", "hour", "views"], ascending=[True, True, False]).astype({"views": "int32"})
-    df.to_parquet(path("hourly.parquet"), index=False, compression="zstd")
+    save(df, "hourly.parquet")
     return df

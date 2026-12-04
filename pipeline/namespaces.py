@@ -39,6 +39,8 @@ def load():
 def is_article(lang, title, ns):
     if not title or title in EXTRA or title == ns[lang]["main"]:
         return False
+    if title[0].isalpha() and title[0].islower():
+        return False                  # Wikipedia capitalises every article title, so this is not one
     head, sep, _ = title.partition(":")
     if sep and (head in ns[lang]["_set"] or head.lower() in ns[lang]["_set"]):
         return False

@@ -43,22 +43,26 @@ def session():
     return _session
 
 
-def get(url, params=None, stream=False, tries=4):
-    """GET with a few retries. Returns None on 404 (data not published yet)."""
+def get(url, params=None, stream=False, tries=6):
+    """GET with retries. Returns None on 404 (data not published yet).
+    When Wikimedia says "too many requests" (429) we wait as long as it asks."""
     for attempt in range(tries):
+        wait = min(60, 3 * 2 ** attempt)
         try:
             r = session().get(url, params=params, timeout=60, stream=stream)
             if r.status_code == 404:
                 return None
             if r.status_code == 429 or r.status_code >= 500:
-                raise requests.HTTPError(f"{r.status_code} for {url}")
+                try:
+                    wait = max(wait, float(r.headers.get("Retry-After", 0)))
+                except ValueError:
+                    pass
+                raise requests.HTTPError(f"{r.status_code} for {url}", response=r)
             r.raise_for_status()
             return r
-        except (requests.RequestException, requests.HTTPError) as exc:
+        except requests.RequestException:
             if attempt == tries - 1:
                 raise
-            wait = 2 ** attempt
-            log(f"  retry in {wait}s: {exc}")
             time.sleep(wait)
 
 
@@ -97,3 +101,17 @@ def write_json(name, obj):
 
 def today_utc():
     return dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).date()
+
+
+def save(df, name):
+    """Write a table for the site. Day columns are stored as plain dates and hour columns
+    with millisecond precision, which the browser reads without surprises."""
+    import pandas as pd
+    df = df.copy()
+    for col in df.columns:
+        if pd.api.types.is_datetime64_any_dtype(df[col]):
+            if col == "hour":
+                df[col] = df[col].astype("datetime64[ms]")
+            else:
+                df[col] = df[col].dt.date
+    df.to_parquet(path(name), index=False, compression="zstd", row_group_size=50_000)

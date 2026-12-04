@@ -9,7 +9,7 @@ import os
 
 import pandas as pd
 
-from .common import DATA, get, log, path
+from .common import DATA, get, log, save
 
 FILE = os.path.join(DATA, "titles.parquet")
 BATCH = 50          # titles per API call (the API limit)
@@ -55,7 +55,7 @@ def update(wanted):
     if rows:
         new = pd.DataFrame(rows, columns=["lang", "title", "en_title"])
         old = pd.concat([old, new], ignore_index=True).drop_duplicates(["lang", "title"], keep="last")
-        old.to_parquet(path("titles.parquet"), index=False, compression="zstd")
+        save(old, "titles.parquet")
         log(f"titles: looked up {len(rows)}, {new['en_title'].notna().sum()} have an English page")
     return old
 

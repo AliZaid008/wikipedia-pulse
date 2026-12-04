@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 
-from .common import DATA, LANGS, REST, get, log, path, today_utc
+from .common import DATA, LANGS, REST, get, log, save, today_utc
 
 SERIES = os.path.join(DATA, "series.parquet")
 HISTORY_DAYS = 420
@@ -67,16 +67,27 @@ def update_series(picks):
     rows = []
     if jobs:
         log(f"series: fetching {len(jobs)} pages")
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            for got in pool.map(lambda j: _fetch(*j), jobs):
-                rows += got
+        def safe(job):
+            try:
+                return _fetch(*job)
+            except Exception:            # skipped now, fetched next run
+                return None
+        failed = 0
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            for got in pool.map(safe, jobs):
+                if got is None:
+                    failed += 1
+                else:
+                    rows += got
+        if failed:
+            log(f"series: {failed} pages failed, retried next run")
     new = pd.DataFrame(rows, columns=["lang", "title", "date", "views"])
     df = pd.concat([old, new], ignore_index=True).drop_duplicates(["lang", "title", "date"], keep="last")
     keep = set(picks)
     df = df[[(l, t) in keep for l, t in zip(df["lang"], df["title"])]]
     df = df[df["date"] > pd.Timestamp(end - dt.timedelta(days=HISTORY_DAYS))]
     df = df.sort_values(["lang", "title", "date"]).astype({"views": "int32"})
-    df.to_parquet(path("series.parquet"), index=False, compression="zstd")
+    save(df, "series.parquet")
     return df
 
 
@@ -185,5 +196,5 @@ def run(series):
     out["title"] = [index[i][1] for i in out["i"]]
     out = out.drop(columns="i")[["lang", "title", "date", "kind", "value", "lo", "hi"]]
     out[["value", "lo", "hi"]] = out[["value", "lo", "hi"]].clip(lower=0)
-    out.to_parquet(path("forecast.parquet"), index=False, compression="zstd")
+    save(out, "forecast.parquet")
     return out, {k: (round(v, 2) if isinstance(v, float) else v) for k, v in metrics.items()}

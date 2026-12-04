@@ -6,12 +6,17 @@ are rewritten, so a normal run touches one small file.
 import datetime as dt
 import glob
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pandas as pd
 
-from .common import BACKFILL_DAYS, DATA, LANGS, REST, get, log, path, today_utc
+from .common import BACKFILL_DAYS, DATA, LANGS, REST, get, log, path, save, today_utc
 from .namespaces import is_article
+
+WORKERS = 2          # Wikimedia rate-limits busy clients, so we stay gentle
+CHUNK = 120          # language-days fetched between saves
+BUDGET = float(os.environ.get("PULSE_DAILY_BUDGET", 1800))   # seconds per run
 
 
 def _fetch_day(lang, day):
@@ -35,47 +40,63 @@ def stored_days():
     return days
 
 
+def _write(rows):
+    """Add rows to the monthly files they belong to."""
+    new = pd.DataFrame(rows, columns=["date", "lang", "rank", "title", "views"])
+    new["date"] = pd.to_datetime(new["date"])
+    # rank again after removing non-articles
+    new = new.sort_values(["lang", "date", "views"], ascending=[True, True, False])
+    new["rank"] = new.groupby(["lang", "date"]).cumcount() + 1
+    for month, part in new.groupby(new["date"].dt.strftime("%Y-%m")):
+        f = path("daily", f"{month}.parquet")
+        if os.path.exists(f):
+            old = pd.read_parquet(f)
+            old["date"] = pd.to_datetime(old["date"])
+            part = pd.concat([old, part]).drop_duplicates(["date", "lang", "title"], keep="last")
+        part = part.sort_values(["lang", "date", "rank"]).astype({"rank": "int16", "views": "int32"})
+        save(part, os.path.relpath(f, DATA))
+    return len(new)
+
+
+def _safe_fetch(job):
+    try:
+        return job, _fetch_day(*job)
+    except Exception as exc:              # rate limited or server trouble: try again next run
+        return job, exc
+
+
 def update(ns):
     have = stored_days()
     last = today_utc() - dt.timedelta(days=1)          # yesterday is the newest day that can exist
     first = last - dt.timedelta(days=BACKFILL_DAYS - 1)
-    jobs = [(lang, first + dt.timedelta(days=i)) for lang in LANGS
-            for i in range(BACKFILL_DAYS) if first + dt.timedelta(days=i) not in have[lang]]
+    # newest days first, so the site has recent data even while the year is still filling in
+    jobs = [(lang, last - dt.timedelta(days=i)) for i in range(BACKFILL_DAYS) for lang in LANGS
+            if last - dt.timedelta(days=i) not in have[lang]]
     if not jobs:
         log("daily: up to date")
-        return []
-    log(f"daily: fetching {len(jobs)} language-days")
-    rows, missing = [], 0
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        for got in pool.map(lambda j: _fetch_day(*j), jobs):
-            if got is None:
-                missing += 1
-            else:
-                rows.extend(r for r in got if is_article(r[1], r[3], ns))
-    if missing:
-        log(f"daily: {missing} language-days not published yet")
-    if not rows:
-        return []
-    new = pd.DataFrame(rows, columns=["date", "lang", "rank", "title", "views"])
-    new["date"] = pd.to_datetime(new["date"])
-    # ranks again after removing non-articles
-    new = new.sort_values(["lang", "date", "views"], ascending=[True, True, False])
-    new["rank"] = new.groupby(["lang", "date"]).cumcount() + 1
-    touched = []
-    for month, part in new.groupby(new["date"].dt.strftime("%Y-%m")):
-        f = path("daily", f"{month}.parquet")
-        if os.path.exists(f):
-            part = pd.concat([pd.read_parquet(f), part]).drop_duplicates(["date", "lang", "title"], keep="last")
-        part = part.sort_values(["lang", "date", "rank"])
-        part = part.astype({"rank": "int16", "views": "int32"})
-        part.to_parquet(f, index=False, row_group_size=50_000, compression="zstd")
-        touched.append(month)
-    # forget months older than the backfill window
-    for f in glob.glob(os.path.join(DATA, "daily", "*.parquet")):
+        return 0
+    log(f"daily: {len(jobs)} language-days to fetch")
+    started, added, failed, missing = time.time(), 0, 0, 0
+    for i in range(0, len(jobs), CHUNK):
+        if time.time() - started > BUDGET:
+            log(f"daily: time budget used, {len(jobs) - i} language-days left for the next run")
+            break
+        rows = []
+        with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+            for (lang, _), got in pool.map(_safe_fetch, jobs[i:i + CHUNK]):
+                if isinstance(got, Exception):
+                    failed += 1
+                elif got is None:
+                    missing += 1
+                else:
+                    rows.extend(r for r in got if is_article(lang, r[3], ns))
+        if rows:
+            added += _write(rows)
+    for f in glob.glob(os.path.join(DATA, "daily", "*.parquet")):    # older than the window
         if os.path.basename(f)[:7] < f"{first:%Y-%m}":
             os.remove(f)
-    log(f"daily: +{len(new)} rows in {', '.join(touched)}")
-    return touched
+    log(f"daily: +{added} rows, {missing} not published yet, {failed} failed (retried next run)")
+    return added
 
 
 def load(days=None):

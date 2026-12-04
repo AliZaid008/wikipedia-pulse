@@ -7,8 +7,6 @@ The fake data has weekly rhythms, steady pages, sudden spikes and junk titles
 """
 import datetime as dt
 import gzip
-import io
-import json
 import re
 import zlib
 from urllib.parse import unquote
