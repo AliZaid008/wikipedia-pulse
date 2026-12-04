@@ -34,7 +34,7 @@ def write_pulse(h, r):
     for lang in LANGS:
         if lang in tot:
             out["lines"][lang] = [None if pd.isna(v) else int(v) for v in tot[lang]]
-            top = r[(r["lang"] == lang) & (r["ratio"] >= 1.5)].nlargest(3, "score")
+            top = r[r["lang"] == lang].nlargest(3, "score")
             out["risers"][lang] = [{"title": t, "en": e if isinstance(e, str) else None, "ratio": float(x), "views": int(v)}
                                    for t, e, x, v in zip(top["title"], top["en_title"], top["ratio"], top["views"])]
     write_json("pulse.json", out)

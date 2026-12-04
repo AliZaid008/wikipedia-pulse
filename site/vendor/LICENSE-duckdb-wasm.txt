@@ -1,0 +1,4 @@
+duckdb.mjs is the JavaScript part of @duckdb/duckdb-wasm 1.32.0 (bundled with Apache Arrow),
+released under the MIT License. Copyright 2018-2025 Stichting DuckDB Foundation.
+https://github.com/duckdb/duckdb-wasm/blob/main/LICENSE
+The WebAssembly engine and the Parquet extension are loaded from the same release.

@@ -1,1 +1,59 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Wikipedia Pulse</title><p>Building…</p></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse: what the world reads on Wikipedia</title>
+<meta name="description" content="Live pageviews from eight Wikipedias: what is rising this hour, sudden spikes, forecasts and a SQL playground, all running in your browser.">
+<meta property="og:title" content="Pulse: what the world reads on Wikipedia">
+<meta property="og:description" content="A live data pipeline and dashboard over hourly Wikipedia pageviews in eight languages.">
+<meta name="theme-color" content="#eef2f1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 18h7l3-9 4 17 4-21 3 13h7' fill='none' stroke='%23d7263d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="sr" href="#view">Skip to content</a>
+<header class="bar">
+  <a class="brand" href="#/now" aria-label="Pulse, home">
+    <svg viewBox="0 0 34 20" aria-hidden="true"><path d="M1 12h7l3-8 4 14 4-16 3 10h11"/></svg>
+    Pulse
+  </a>
+  <nav id="nav" aria-label="Views">
+    <a href="#/now">Now</a>
+    <a href="#/spikes">Spikes</a>
+    <a href="#/compare">Compare</a>
+    <a href="#/forecast">Forecast</a>
+    <a href="#/languages">Languages</a>
+    <a href="#/sql">SQL</a>
+    <span class="nav-mark" aria-hidden="true"></span>
+  </nav>
+  <div class="status loading" id="status" role="status"><span class="dot"></span><span class="txt">Loading</span></div>
+</header>
+
+<main id="view" tabindex="-1"></main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" aria-labelledby="drawer-title" role="dialog">
+  <div class="drawer-head">
+    <div>
+      <div class="faint" id="drawer-lang"></div>
+      <h2 id="drawer-title"></h2>
+    </div>
+    <button class="close" id="drawer-close" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</aside>
+
+<footer>
+  <span>Data: <a href="https://dumps.wikimedia.org/other/pageviews/">Wikimedia pageviews</a> (public domain). An independent project, not made by the Wikimedia Foundation.</span>
+  <span>Built by <a href="https://alizaid008.github.io/Ali_portfolio/">Ali Zaid Hamandi</a>. <a href="https://github.com/AliZaid008/wikipedia-pulse">Source code</a></span>
+</footer>
+
+<script src="vendor/d3.min.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
