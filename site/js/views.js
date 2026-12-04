@@ -3,7 +3,7 @@
 import * as db from "./db.js";
 import { heatStrip, matrix, seismogram, sparkline, timeChart } from "./charts.js";
 import {
-  LANG_ORDER, chip, color, day, fmt, full, h, isoDay, key, langName, langSeg, longDate, seg, show,
+  LANG_ORDER, chip, color, countUp, day as day_, fmt, full, greeting, h, isoDay, key, langName, langSeg, longDate, seg, show,
   state, times, toDate, unkey, waiting,
 } from "./util.js";
 import { go, openPage } from "./app.js";
@@ -37,42 +37,134 @@ function pageRow({ rank, lang, title, english, spark, views, change, up }) {
 }
 
 // ================================================================== Now
+const ICON = {
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M4 16l6-6 4 4 6-7"/><path d="M15 7h5v5"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  globe: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 3 2.5 15 0 18M12 3c-2.5 3-2.5 15 0 18"/></svg>',
+};
+const pctText = v => (v == null ? "" : `${v >= 0 ? "+" : ""}${v.toFixed(Math.abs(v) < 10 ? 1 : 0)}%`);
+const delta = v => (v == null ? "" : h("span", { class: "delta " + (v >= 0 ? "up" : "down") }, pctText(v)));
+
+function tile({ label, icon, hot }) {
+  const value = h("div", { class: "value num" }, "–"), sub = h("div", { class: "sub" });
+  const el = h("div", { class: "tile" + (hot ? " hot" : "") }, h("div", { class: "label" }, h("span", {}, label), h("span", { html: ICON[icon] })), h("div", {}, value, sub));
+  return { el, value, sub };
+}
+
 export const now = {
   title: "Now",
   render({ main, onCleanup }) {
     const p = state.pulse;
-    const latest = p?.hours?.at(-1);
-    main.append(intro("What eight Wikipedias are reading, hour by hour",
-      "Each line is one language's total views per hour over the last two days, so you can watch readers wake up across time zones. Beside each line: the page climbing fastest in that language right now."));
-    const hero = h("div", { class: "panel seismo" });
-    main.append(hero);
-    if (p) onCleanup(seismogram(hero, p, { onPick: openPage }));
-    else hero.append(h("div", { class: "empty" }, "The hourly data is still arriving."));
+    main.append(intro(`${greeting()}. Here is what the world is reading.`,
+      "Live pageviews from eight Wikipedias, updated every hour. Click any page to see its story."));
 
+    // ---- numbers that come straight from the small summary file (no database needed)
+    const hours = p?.hours || [];
+    const langs = LANG_ORDER.filter(l => p?.lines?.[l]);
+    const total = j => langs.reduce((a, l) => a + (p.lines[l][j] || 0), 0);
+    const n = hours.length, last = n - 1;
+    const nowTotal = n ? total(last) : null;
+    const peak = n ? Math.max(...hours.map((_, j) => total(j))) : null;
+    const sameHourYesterday = n > 24 ? total(last - 24) : null;
+    const sum = (l, a, b) => p.lines[l].slice(a, b).reduce((x, v) => x + (v || 0), 0);
+    const day = langs.map(l => ({ lang: l, now: sum(l, Math.max(0, n - 24), n), before: n >= 48 ? sum(l, n - 48, n - 24) : null }));
+    const dayNow = day.reduce((a, d) => a + d.now, 0), dayBefore = n >= 48 ? day.reduce((a, d) => a + d.before, 0) : null;
+    const risers = langs.map(l => ({ lang: l, ...(p.risers[l] || [])[0] })).filter(r => r.title).sort((a, b) => b.ratio - a.ratio);
+    const top = risers[0];
+    const hourLabel = n ? new Date(hours[last].replace(" ", "T") + "Z").toLocaleString("en", { hour: "numeric", weekday: "short" }) : "";
+
+    // ---- hero
+    const big = h("span", { class: "num" }, "0");
+    const meter = h("i");
+    const hero = h("section", { class: "hero", "aria-label": "Views in the last hour" },
+      h("div", { class: "top" }, h("span", { class: "badge" }, h("span", { class: "swatch", style: { background: "#fff" } }), "Live, 8 Wikipedias"), h("span", {}, `Hour to ${hourLabel}`)),
+      h("div", {}, h("div", { class: "big" }, big, h("small", {}, "views")), h("div", { class: "caption" }, "read in the last hour, across all eight languages"),
+        h("div", { class: "meter" }, meter),
+        h("div", { class: "meter-labels" }, h("span", {}, "This hour"), h("span", {}, `Busiest hour in two days: ${fmt(peak)}`))),
+      h("div", { class: "actions" },
+        h("button", { class: "btn", type: "button", onclick: () => document.getElementById("rising")?.scrollIntoView({ behavior: "smooth", block: "start" }) }, "See what is rising"),
+        h("span", { class: "side" }, sameHourYesterday ? `${pctText((nowTotal / sameHourYesterday - 1) * 100)} on the same hour yesterday` : "")));
+
+    // ---- tiles
+    const t1 = tile({ label: "Views, last 24 hours", icon: "clock" });
+    const t2 = tile({ label: "Fastest climber", icon: "up", hot: true });
+    const t3 = tile({ label: "Spikes yesterday", icon: "bolt" });
+    const t4 = tile({ label: "Stories in 2+ languages", icon: "globe" });
+    t1.sub.append(delta(dayBefore ? (dayNow / dayBefore - 1) * 100 : null), h("span", {}, dayBefore ? "on the day before" : "first day of data"));
+    if (top) {
+      t2.sub.append(h("span", { dir: "auto" }, show(top.title)));
+      t2.el.style.cursor = "pointer";
+      t2.el.addEventListener("click", () => openPage(top.lang, top.title));
+    }
+    const tiles = h("div", { class: "tiles" }, t1.el, t2.el, t3.el, t4.el);
+
+    // ---- bars: each language, last 24 hours against the 24 before
+    const maxBar = Math.max(1, ...day.flatMap(d => [d.now, d.before || 0]));
+    const barEls = day.map(d => {
+      const a = h("i", { class: "now" }), b = h("i", { class: "before" });
+      const col = h("div", { class: "b", "data-tip": `${langName(d.lang)}\n${fmt(d.now)} last 24 h${d.before ? `\n${fmt(d.before)} the day before` : ""}` },
+        h("div", { class: "pair" }, d.before != null ? b : "", a), h("span", {}, d.lang.toUpperCase()));
+      return { col, set: () => { a.style.height = (d.now / maxBar) * 100 + "%"; if (d.before != null) b.style.height = (d.before / maxBar) * 100 + "%"; } };
+    });
+    const barsCard = h("section", { class: "card" },
+      h("div", { class: "section-head", style: { marginBottom: 0 } }, h("div", {}, h("h2", {}, "Views by language"), h("p", {}, "Last 24 hours against the 24 hours before")),
+        h("div", { class: "legend" }, h("span", {}, h("i", { class: "sq", style: { background: "var(--accent)" } }), "Last 24 h"), h("span", {}, h("i", { class: "sq", style: { background: "var(--ink)" } }), "Day before"))),
+      h("div", { class: "bars" }, barEls.map(x => x.col)));
+
+    main.append(h("div", { class: "overview enter" }, hero, tiles, barsCard));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      countUp(big, nowTotal, full);
+      meter.style.width = peak ? Math.round((nowTotal / peak) * 100) + "%" : "0";
+      countUp(t1.value, dayNow);
+      if (top) countUp(t2.value, top.ratio, v => "×" + (v >= 10 ? Math.round(v) : v.toFixed(1)));
+      barEls.forEach(x => x.set());
+    }));
+
+    // ---- seismogram
+    const seis = h("div", { class: "seismo" });
+    main.append(h("section", { class: "card section" },
+      h("div", { class: "section-head" }, h("div", {}, h("h2", {}, "Reading, hour by hour"),
+        h("p", {}, "Each line is one language's views per hour over two days, so you can watch readers wake up across time zones. Beside each line, the page climbing fastest right now.")),
+        h("span", { class: "tag" }, "Hover to read exact numbers")),
+      seis));
+    if (p) onCleanup(seismogram(seis, p, { onPick: openPage }));
+
+    // ---- the two DB tiles
+    db.start(state.meta).then(async () => {
+      const [sp] = await q(`SELECT count(*) AS n, count(DISTINCT lang) AS langs, max(date) AS d FROM spikes WHERE date = (SELECT max(date) FROM spikes)`);
+      const [st] = await q(`SELECT count(*) AS n FROM stories WHERE date = (SELECT max(date) FROM stories)`);
+      countUp(t3.value, sp.n, full);
+      t3.sub.append(h("span", {}, `in ${sp.langs} languages, ${day_(sp.d)}`));
+      countUp(t4.value, st.n, full);
+      t4.sub.append(h("span", {}, "same article jumping in several languages"));
+      [t3.el, t4.el].forEach(el => { el.style.cursor = "pointer"; el.addEventListener("click", () => go("spikes")); });
+    }).catch(() => {});
+
+    // ---- table
     let lang = state.lang, win = "hour";
     const list = h("ol", { class: "rows" });
     const note = h("p", { class: "note" });
-    const sec = h("section", { class: "section" },
+    main.append(h("section", { class: "card section", id: "rising" },
       h("div", { class: "section-head" },
-        h("div", {}, h("h2", {}, "Climbing fastest"),
-          h("p", {}, latest ? `Compared with the hours or days before. Latest hour: ${new Date(latest.replace(" ", "T") + "Z").toLocaleString("en", { hour: "numeric", weekday: "long" })}, your time.` : "")),
+        h("div", {}, h("h2", {}, "Climbing fastest"), h("p", {}, "Pages gaining readers fastest, compared with the hours or days before")),
         seg([{ value: "hour", label: "This hour" }, { value: "day", label: "Last 24 hours" }, { value: "week", label: "Last 7 days" }],
           win, v => { win = v; load(); }, "Time window")),
       h("div", { style: { marginBottom: "14px" } }, langSeg(lang, v => { lang = state.lang = v; load(); })),
-      h("div", { class: "panel", style: { padding: "6px" } }, list), note);
-    main.append(sec);
+      h("div", { class: "table-head" }, h("span", {}, "#"), h("span", {}, "Page"), h("span", {}, "Trend"), h("span", {}, "Views"), h("span", {}, "Change")),
+      list, note));
 
     async function load() {
       const mine = ++load.n;
       try {
-        await ready(list, "Loading the database (first visit takes a few seconds)");
+        await ready(list, "Loading the database. The first visit takes a few seconds.");
         let rows;
         if (win === "hour") {
           rows = (await q(`SELECT title, en_title, views, baseline, ratio, spark FROM rising WHERE lang=${s(lang)} ORDER BY score DESC LIMIT 20`))
             .map(r => ({ ...r, spark: r.spark.split(","), change: times(r.ratio), up: r.ratio >= 1.5 }));
           note.textContent = "×3 means three times the page's average over the previous 24 hours. Pages that were not in the top 500 count as if they were just below it, so the real jump is often bigger.";
         } else if (win === "day") {
-          const hours = (await q(`SELECT DISTINCT hour FROM hourly ORDER BY hour`)).map(r => +toDate(r.hour));
+          const hrs = (await q(`SELECT DISTINCT hour FROM hourly ORDER BY hour`)).map(r => +toDate(r.hour));
           rows = await q(`
             WITH h AS (SELECT * FROM hourly WHERE lang=${s(lang)}), m AS (SELECT max(hour) AS mx FROM h),
             cur AS (SELECT title, sum(views)::BIGINT AS views FROM h, m WHERE hour > mx - INTERVAL 24 HOUR GROUP BY title),
@@ -84,8 +176,7 @@ export const now = {
           rows = rows.map(r => {
             const m = new Map([...r.hs].map((x, i) => [+toDate(x), r.vs.get(i)]));
             const change = r.prev ? (r.views / r.prev - 1) * 100 : null;
-            return { ...r, spark: hours.map(t => m.get(t) ?? null),
-              change: change == null ? "New" : `${change >= 0 ? "+" : ""}${Math.round(change)}%`, up: change == null || change > 25 };
+            return { ...r, spark: hrs.map(t => m.get(t) ?? null), change: change == null ? "New" : pctText(change), up: change == null || change > 25 };
           });
           note.textContent = "Most-read pages over the last 24 hours, with the change from the 24 hours before.";
         } else {
@@ -99,7 +190,7 @@ export const now = {
             FROM top LEFT JOIN titles t ON t.lang = ${s(lang)} AND t.title = top.title ORDER BY views DESC`);
           rows = rows.map(r => {
             const change = r.prev ? (r.views / r.prev - 1) * 100 : null;
-            return { ...r, spark: [...r.vs], change: change == null ? "New" : `${change >= 0 ? "+" : ""}${Math.round(change)}%`, up: change == null || change > 25 };
+            return { ...r, spark: [...r.vs], change: change == null ? "New" : pctText(change), up: change == null || change > 25 };
           });
           note.textContent = "Most-read pages over the last 7 days, with the change from the week before. Sparklines show the last four weeks.";
         }
@@ -124,11 +215,13 @@ export const spikes = {
       "Days when a page drew at least three times its usual readers. When the same article jumps in several languages at once, it usually means news that crossed borders."));
     const stripBox = h("div", { class: "heat" });
     const detail = h("div", { class: "section" });
-    main.append(h("div", { class: "panel pad" },
-      h("div", { class: "section-head", style: { marginBottom: "8px" } },
-        h("div", {}, h("h2", {}, "The last 60 days"), h("p", {}, "Each square is one language on one day. Darker means bigger jumps. Pick a day to see what happened."))),
-      stripBox), detail);
-    this._box = { stripBox, detail, onCleanup };
+    const hero = h("section", { class: "hero", style: { minHeight: "250px" } }, h("div", { class: "skeleton", style: { height: "100%", opacity: .25 } }));
+    main.append(h("div", { class: "grid enter", style: { gridTemplateColumns: "minmax(0, 1fr) minmax(0, 2fr)" }, id: "spike-top" }, hero,
+      h("div", { class: "card" },
+        h("div", { class: "section-head", style: { marginBottom: "10px" } },
+          h("div", {}, h("h2", {}, "The last 60 days"), h("p", {}, "Each square is one language on one day. Stronger orange means bigger jumps. Pick a day."))),
+        stripBox)), detail);
+    this._box = { stripBox, detail, onCleanup, hero };
     this.update(arg);
   },
   async update(arg) {
@@ -142,11 +235,26 @@ export const spikes = {
         for (let i = 59; i >= 0; i--) this._days.push(new Date(Date.parse(last) - i * 864e5).toISOString().slice(0, 10));
       }
       const sel = arg && this._days.includes(arg) ? arg : this._days.at(-1);
+      this.fillHero(sel);
       this._stop?.();
       this._stop = heatStrip(stripBox, this._cells, this._days, { selected: sel, onPick: d => go("spikes/" + d) });
       onCleanup(() => { this._stop?.(); this._cells = null; });
       await this.day(sel, detail);
     } catch (e) { failed(stripBox, e); }
+  },
+  async fillHero(d) {
+    const { hero } = this._box;
+    const [b] = await q(`SELECT lang, title, en_title, ratio, views, baseline FROM spikes WHERE date = DATE ${s(d)} ORDER BY score DESC LIMIT 1`);
+    if (!b) { hero.replaceChildren(h("div", { class: "caption" }, "No spikes that day.")); return; }
+    const big = h("span", { class: "num" }, "×0");
+    hero.replaceChildren(
+      h("div", { class: "top" }, h("span", { class: "badge" }, "Biggest jump"), h("span", {}, longDate(d))),
+      h("div", {}, h("div", { class: "big" }, big, h("small", {}, "its usual readers")),
+        h("div", { class: "caption", dir: "auto", style: { fontSize: "18px", fontWeight: 500, opacity: 1, marginTop: "8px" } }, show(b.title)),
+        h("div", { class: "caption" }, `${langName(b.lang)} Wikipedia${englishOf(b.lang, b) ? ", " + englishOf(b.lang, b) : ""}`)),
+      h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: () => openPage(b.lang, b.title) }, "Open the page"),
+        h("span", { class: "side" }, `${fmt(b.views)} views, usually about ${fmt(b.baseline)}`)));
+    countUp(big, b.ratio, v => "×" + (v >= 10 ? Math.round(v) : v.toFixed(1)));
   },
   async day(d, box) {
     const [stories, rows] = await Promise.all([
@@ -182,7 +290,7 @@ export const spikes = {
 };
 
 // ================================================================== Compare
-const PALETTE = ["#1f4e8c", "#d7263d", "#0f7b6c", "#a87e00", "#6b4aa0"];
+const PALETTE = ["var(--accent)", "var(--ink)", "var(--en)", "var(--ar)", "var(--fr)"];
 export const compare = {
   title: "Compare",
   render({ arg, main, onCleanup }) {
@@ -318,12 +426,13 @@ export const forecast = {
   render({ arg, main, onCleanup }) {
     const m = state.meta.model;
     main.append(intro("Next week's readers",
-      "A gradient-boosting model, trained on a year of daily views, predicts the next seven days for each language's most-read pages. Below, it is tested against simple rules on four weeks it never saw."));
+      "Seven-day forecasts for each language's most-read pages, and an honest test of how good they are."));
     const list = h("div", { class: "fc-list panel" });
     const chartBox = h("div", { class: "chart", id: "fc-chart" });
     const title = h("div", { class: "section-head", style: { marginBottom: "8px" } });
     const legend = h("div", { class: "legend" });
     let lang = arg ? unkey(arg).lang : state.lang;
+    if (m) main.append(this.heroBlock(m));
     main.append(h("div", { style: { marginBottom: "14px" } }, langSeg(lang, v => { lang = state.lang = v; this.list(v, null); })),
       h("div", { class: "fc" }, list, h("div", { class: "panel pad" }, title, chartBox, legend)));
     if (m) main.append(this.scoreBlock(m));
@@ -367,7 +476,7 @@ export const forecast = {
       h("button", { class: "btn quiet", onclick: () => openPage(lang, title) }, "About this page"));
     const c = color(lang);
     const series = [
-      { label: "Real views", color: "#142033", points: actual.map(r => ({ date: r.date, value: r.views })) },
+      { label: "Real views", color: "var(--ink)", points: actual.map(r => ({ date: r.date, value: r.views })) },
       { label: "Predicted a day ahead", color: c, dashed: true, points: back.map(r => ({ date: r.date, value: r.value })) },
       { label: "Forecast", color: c, dots: true, points: (lastActual ? [{ date: lastActual.date, value: lastActual.views }] : []).concat(fut.map(r => ({ date: r.date, value: r.value }))),
         band: fut.map(r => ({ date: r.date, lo: r.lo, hi: r.hi, value: r.value })) },
@@ -375,9 +484,38 @@ export const forecast = {
     this._chart?.stop?.();
     this._chart = timeChart(chartBox, series, { today: lastActual?.date, height: 380 });
     legend.replaceChildren(
-      h("span", {}, h("i", { style: { background: "#142033" } }), "Real views"),
+      h("span", {}, h("i", { style: { background: "var(--ink)" } }), "Real views"),
       h("span", { style: { color: c } }, h("i", { class: "dash" }), h("span", { style: { color: "var(--ink)" } }, "What the model predicted the day before")),
       h("span", {}, h("i", { style: { background: c } }), "Next 7 days, shaded: 80% range"));
+  },
+  heroBlock(m) {
+    const best = Math.min(m.naive, m.seasonal_naive);
+    const wins = m.model < best;
+    const big = h("span", { class: "num" }, "0%");
+    const meter = h("i");
+    const el = h("div", { class: "fc-top enter" },
+      h("section", { class: "hero" },
+        h("div", { class: "top" }, h("span", { class: "badge" }, "Tested on unseen days"), h("span", {}, `${m.pages} pages, 8 languages`)),
+        h("div", {}, h("div", { class: "big" }, big, h("small", {}, "average error")),
+          h("div", { class: "caption" }, wins ? `The best simple rule was off by ${best.toFixed(1)}%. The model cut that error by ${Math.round((1 - m.model / best) * 100)}%.`
+            : `The best simple rule was off by ${best.toFixed(1)}%, a little better than the model this time.`),
+          h("div", { class: "meter" }, meter),
+          h("div", { class: "meter-labels" }, h("span", {}, "Model"), h("span", {}, `Same as yesterday: ${m.naive.toFixed(1)}%`))),
+        h("div", { class: "actions" }, h("button", { class: "btn", type: "button", onclick: () => document.getElementById("how-good")?.scrollIntoView({ behavior: "smooth" }) }, "How it was tested"),
+          h("span", { class: "side" }, `Trained on data up to ${m.trained_until}`))),
+      h("section", { class: "card" }, h("h2", {}, "What the model looks at"),
+        h("p", { class: "note", style: { marginTop: "4px" } }, "One gradient-boosting model for every page and language, plus two more for the 80% range."),
+        h("ul", { class: "checks" },
+          h("li", {}, h("span", {}, "The last 14 days of views"), h("span", {}, "relative to the page's level")),
+          h("li", {}, h("span", {}, "The page's 4-week average"), h("span", {}, "is attention rising or fading")),
+          h("li", {}, h("span", {}, "Day of the week"), h("span", {}, "weekends read differently")),
+          h("li", {}, h("span", {}, "How many days ahead"), h("span", {}, "1 to 7")),
+          h("li", {}, h("span", {}, "The language"), h("span", {}, "8 Wikipedias, 8 rhythms")))));
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      countUp(big, m.model, v => v.toFixed(1) + "%");
+      meter.style.width = Math.min(100, (m.model / m.naive) * 100) + "%";
+    }));
+    return el;
   },
   scoreBlock(m) {
     const rows = [["Our model", m.model], ["Same as yesterday", m.naive], ["Same day last week", m.seasonal_naive]];
@@ -387,8 +525,8 @@ export const forecast = {
       : `On ${m.test_days} days it had never seen, a simple rule did better than the model (${best.toFixed(1)}% against ${m.model.toFixed(1)}%). Attention to Wikipedia pages is hard to predict, and that result is shown as it is.`;
     const hz = Object.entries(m.by_horizon || {});
     const max = Math.max(...hz.flatMap(([, v]) => [v.model, v.naive]));
-    return h("section", { class: "section" },
-      h("div", { class: "section-head" }, h("div", {}, h("h2", {}, "How good is it?"), h("p", {}, verdict))),
+    return h("section", { class: "section", id: "how-good" },
+      h("div", { class: "section-head", style: { margin: "8px 4px 14px" } }, h("div", {}, h("h2", {}, "How good is it?"), h("p", {}, verdict))),
       h("div", { class: "panel pad" },
         h("div", { class: "score", style: { marginTop: 0 } }, rows.map(([label, v]) =>
           h("div", { class: v === best ? "win" : "" }, h("b", { class: "num" }, v.toFixed(1) + "%"), h("span", {}, label)))),
@@ -397,10 +535,10 @@ export const forecast = {
           h("div", { style: { display: "grid", gap: "6px" } }, hz.map(([k, v]) => h("div", { style: { display: "grid", gridTemplateColumns: "92px 1fr 120px", gap: "12px", alignItems: "center", fontSize: "13.5px" } },
             h("span", { class: "muted" }, k === "1" ? "1 day ahead" : `${k} days ahead`),
             h("span", { style: { display: "grid", gap: "3px" } },
-              h("span", { style: { height: "8px", width: (v.model / max) * 100 + "%", background: "#142033", borderRadius: "4px" } }),
-              h("span", { style: { height: "8px", width: (v.naive / max) * 100 + "%", background: "#c3cfcc", borderRadius: "4px" } })),
+              h("span", { style: { height: "8px", width: (v.model / max) * 100 + "%", background: "var(--ink)", borderRadius: "4px" } }),
+              h("span", { style: { height: "8px", width: (v.naive / max) * 100 + "%", background: "var(--line-2)", borderRadius: "4px" } })),
             h("span", { class: "num", style: { textAlign: "right" } }, h("b", { style: { fontWeight: 600 } }, v.model.toFixed(1) + "%"), h("span", { class: "faint" }, "  vs " + v.naive.toFixed(1) + "%"))))),
-          h("div", { class: "legend" }, h("span", {}, h("i", { style: { background: "#142033", height: "6px" } }), "Model"), h("span", {}, h("i", { style: { background: "#c3cfcc", height: "6px" } }), "Same as yesterday"))) : "",
+          h("div", { class: "legend" }, h("span", {}, h("i", { style: { background: "var(--ink)", height: "6px" } }), "Model"), h("span", {}, h("i", { style: { background: "var(--line-2)", height: "6px" } }), "Same as yesterday"))) : "",
         h("p", { class: "note" }, `Error measure: symmetric mean absolute percentage error over ${m.pages} pages. Model trained on data up to ${m.trained_until}, then tested on the ${m.test_days} days after.`)));
   },
 };
@@ -537,7 +675,7 @@ export const sql = {
     const box = h("div", { class: "chart panel pad", id: "sql-chart", style: { marginTop: "16px" } });
     if (/Date|Timestamp/i.test(types[0])) {
       out.append(box);
-      const c = timeChart(box, [{ label: cols[numCol], color: "#1f4e8c", points: rows.map(r => ({ date: toDate(r[cols[0]]), value: r[cols[numCol]] })) }], { height: 300 });
+      const c = timeChart(box, [{ label: cols[numCol], color: "var(--accent)", points: rows.map(r => ({ date: toDate(r[cols[0]]), value: r[cols[numCol]] })) }], { height: 300 });
       onCleanup(() => c.stop?.());
     } else if (rows.length <= 30) {
       const max = Math.max(...rows.map(r => r[cols[numCol]] || 0));
@@ -545,7 +683,7 @@ export const sql = {
       const label = r => (cols.includes("title") && cols.includes("lang") ? `${show(r.title)} (${r.lang})` : show(r[labelCol]));
       box.append(h("div", { style: { display: "grid", gap: "6px" } }, rows.map(r => h("div", { style: { display: "grid", gridTemplateColumns: "minmax(120px, 34%) 1fr 70px", gap: "12px", alignItems: "center", fontSize: "13.5px" } },
         h("span", { dir: "auto", style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, label(r)),
-        h("span", { style: { height: "12px", borderRadius: "4px", background: "#1f4e8c", width: Math.max(1, ((r[cols[numCol]] || 0) / max) * 100) + "%" } }),
+        h("span", { style: { height: "12px", borderRadius: "4px", background: "var(--accent)", width: Math.max(1, ((r[cols[numCol]] || 0) / max) * 100) + "%" } }),
         h("span", { class: "num", style: { textAlign: "right" } }, fmt(r[cols[numCol]]))))));
       out.append(box);
     }

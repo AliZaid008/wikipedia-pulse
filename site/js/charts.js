@@ -65,12 +65,12 @@ export function seismogram(el, pulse, { onPick, animate = true } = {}) {
       const row = svg.append("g").attr("class", "chan");
       row.append("rect").attr("class", "row-hit").attr("x", 0).attr("y", y0 - rowH + 8).attr("width", W).attr("height", rowH);
       row.append("line").attr("class", "gridline").attr("x1", left).attr("x2", W - right - 18).attr("y1", y0).attr("y2", y0);
-      row.append("path").attr("class", "trace-fill").attr("fill", color(lang))
+      row.append("path").attr("class", "trace-fill").style("fill", color(lang))
         .attr("d", d3.area().x(p => x(p[0])).y0(y0).y1(p => y(p[1])).curve(d3.curveMonotoneX)(pts));
-      const path = row.append("path").attr("class", "trace").attr("stroke", color(lang))
+      const path = row.append("path").attr("class", "trace").style("stroke", color(lang))
         .attr("d", d3.line().x(p => x(p[0])).y(p => y(p[1])).curve(d3.curveMonotoneX)(pts));
       const last = pts.at(-1);
-      if (last) row.append("circle").attr("cx", x(last[0])).attr("cy", y(last[1])).attr("r", 3.2).attr("fill", color(lang));
+      if (last) row.append("circle").attr("cx", x(last[0])).attr("cy", y(last[1])).attr("r", 3.2).style("fill", color(lang));
       row.append("text").attr("class", "chan-name").attr("x", 0).attr("y", y0 - (narrow || lang === "en" ? 12 : 20)).text(narrow ? lang.toUpperCase() : langName(lang, "native"));
       if (!narrow && lang !== "en") row.append("text").attr("class", "chan-sub").attr("x", 0).attr("y", y0 - 4).text(langName(lang));
 
@@ -140,10 +140,10 @@ export function sparkline(values, lang, w = 120, hgt = 30) {
   const y = d3.scaleLinear().domain([0, d3.max(ok)]).range([hgt - 2, 3]);
   const line = d3.line().defined(d => d != null).x((d, i) => x(i)).y(d => y(d)).curve(d3.curveMonotoneX);
   const area = d3.area().defined(d => d != null).x((d, i) => x(i)).y0(hgt - 2).y1(d => y(d)).curve(d3.curveMonotoneX);
-  svg.append("path").attr("class", "area").attr("fill", color(lang)).attr("d", area(v));
-  svg.append("path").attr("stroke", color(lang)).attr("d", line(v));
+  svg.append("path").attr("class", "area").style("fill", color(lang)).attr("d", area(v));
+  svg.append("path").style("stroke", color(lang)).attr("d", line(v));
   const li = v.findLastIndex(d => d != null);
-  svg.append("circle").attr("cx", x(li)).attr("cy", y(v[li])).attr("r", 2.4).attr("fill", color(lang));
+  svg.append("circle").attr("cx", x(li)).attr("cy", y(v[li])).attr("r", 2.4).style("fill", color(lang));
   return svg.node();
 }
 
@@ -187,12 +187,12 @@ export function timeChart(el, series, { log = false, today = null, height = 380,
       svg.append("text").attr("class", "today-label").attr("x", tx + 6).attr("y", m.t + 10).text("Today");
     }
     for (const s of series) {
-      if (s.band?.length) plot.append("path").attr("class", "band").attr("fill", s.color)
+      if (s.band?.length) plot.append("path").attr("class", "band").style("fill", s.color)
         .attr("d", d3.area().x(p => x(toDate(p.date))).y0(p => y(Math.max(log ? 1 : 0, p.lo))).y1(p => y(Math.max(1, p.hi))).curve(d3.curveMonotoneX)(s.band));
       const line = d3.line().defined(p => p.value != null && (!log || p.value > 0)).x(p => x(toDate(p.date))).y(p => y(p.value)).curve(d3.curveMonotoneX);
-      const path = plot.append("path").attr("class", "series" + (s.dashed ? " dashed" : "")).attr("stroke", s.color).attr("d", line(s.points));
+      const path = plot.append("path").attr("class", "series" + (s.dashed ? " dashed" : "")).style("stroke", s.color).attr("d", line(s.points));
       if (s.dots) plot.append("g").selectAll("circle").data(s.points.filter(p => p.value != null)).join("circle")
-        .attr("cx", p => x(toDate(p.date))).attr("cy", p => y(p.value)).attr("r", 2.2).attr("fill", s.color);
+        .attr("cx", p => x(toDate(p.date))).attr("cy", p => y(p.value)).attr("r", 2.2).style("fill", s.color);
       if (!reduceMotion && !s.dashed) {
         const len = path.node().getTotalLength();
         path.attr("stroke-dasharray", `${len} ${len}`).attr("stroke-dashoffset", len)
@@ -256,13 +256,13 @@ export function heatStrip(el, cells, days, { selected, onPick }) {
         const c = byKey.get(d + l);
         n += c?.n || 0;
         col.append("rect").attr("class", "cell").attr("y", top + i * (cell + gap)).attr("width", cell).attr("height", cell).attr("rx", 3)
-          .attr("fill", c ? color(l) : "#e3e9e7").attr("opacity", c ? .18 + .82 * Math.sqrt(c.score / max) : 1);
+          .style("fill", c ? "var(--accent)" : "var(--card-2)").attr("opacity", c ? .15 + .85 * Math.sqrt(c.score / max) : 1);
       });
       col.on("pointerenter", e => {
         const [mx, my] = d3.pointer(e, el);
         tip.show(mx, my, `<div class="d">${day(d)}</div><div>${n} spike${n === 1 ? "" : "s"} across languages</div>`);
       }).on("pointerleave", () => tip.hide());
-      if (j % 7 === 0 || j === days.length - 1) svg.append("text").attr("x", left + j * (cell + gap)).attr("y", H - 6).text(day(d));
+      if (j % 7 === 0 && j < days.length - 4) svg.append("text").attr("x", left + j * (cell + gap)).attr("y", H - 6).text(day(d));
     });
     const si = days.indexOf(selected);
     if (si >= 0) svg.append("rect").attr("class", "sel").attr("x", left + si * (cell + gap) - 2).attr("y", top - 2)
@@ -286,10 +286,10 @@ export function matrix(el, langs, value, { onPick }) {
         const v = value(a, b), same = a === b;
         const g = svg.append("g").attr("transform", `translate(${left + j * (size + 3)},${top + i * (size + 3)})`);
         g.append("rect").attr("class", same ? "" : "cell").attr("width", size).attr("height", size).attr("rx", 6)
-          .attr("fill", same ? "#e9eeec" : "#142033").attr("opacity", same ? 1 : .08 + .92 * (v / max))
+          .style("fill", same ? "var(--card-2)" : "var(--accent)").attr("opacity", same ? 1 : .08 + .92 * (v / max))
           .on("click", same ? null : () => onPick(a, b));
         if (!same) g.append("text").attr("class", "val").attr("x", size / 2).attr("y", size / 2 + 4).attr("text-anchor", "middle")
-          .style("fill", v / max > .45 ? "#fff" : "#142033").text(v);
+          .style("fill", v / max > .45 ? "#fff" : "var(--ink)").text(v);
       });
     });
   });

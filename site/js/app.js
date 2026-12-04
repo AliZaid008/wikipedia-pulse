@@ -75,16 +75,39 @@ async function route() {
 }
 
 function markNav(name) {
-  nav.querySelectorAll("a").forEach(a => a.getAttribute("href") === "#/" + name ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  document.querySelectorAll("#nav a, .rail a[href^='#/']").forEach(a =>
+    a.getAttribute("href") === "#/" + name && !a.classList.contains("logo") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   moveMark();
 }
-function moveMark() {
+function moveMark() {          // the black pill slides behind the active tab
   const a = nav.querySelector('[aria-current="page"]');
   const mark = nav.querySelector(".nav-mark");
   if (!a || !mark) return;
-  mark.style.width = a.offsetWidth - 28 + "px";
-  mark.style.transform = `translateX(${a.offsetLeft + 14}px)`;
+  mark.style.width = a.offsetWidth + "px";
+  mark.style.transform = `translateX(${a.offsetLeft}px)`;
 }
+
+// ------------------------------------------------------------------ light and dark
+// The new theme grows as a circle from the button, like a reveal.
+document.getElementById("theme").addEventListener("click", e => {
+  const root = document.documentElement;
+  const next = root.dataset.theme === "dark" ? "light" : "dark";
+  const apply = () => {
+    root.dataset.theme = next;
+    try { localStorage.setItem("pulse-theme", next); } catch {}
+    document.querySelector('meta[name="theme-color"]').content = next === "dark" ? "#0c0d10" : "#f3f4f6";
+  };
+  if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) { apply(); return; }
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  const end = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+  root.dataset.vt = "theme";
+  const t = document.startViewTransition(apply);
+  t.ready.then(() => root.animate(
+    { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${end}px at ${x}px ${y}px)`] },
+    { duration: 750, easing: "cubic-bezier(.2,.7,.1,1)", pseudoElement: "::view-transition-new(root)" }));
+  t.finished.finally(() => delete root.dataset.vt);
+});
 
 // ------------------------------------------------------------------ article drawer
 const drawer = document.getElementById("drawer");

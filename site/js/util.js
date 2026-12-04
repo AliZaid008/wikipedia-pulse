@@ -1,6 +1,6 @@
 // Small shared helpers: formatting, colours, titles, DOM.
 export const LANG_ORDER = ["en", "ar", "es", "fr", "de", "ru", "ja", "pt"];
-export const color = lang => getComputedStyle(document.documentElement).getPropertyValue("--" + lang).trim() || "#142033";
+export const color = lang => `var(--${lang})`;   // CSS variables, so charts follow light and dark themes
 
 export const state = { meta: null, pulse: null, lang: "en" };
 
@@ -65,8 +65,26 @@ export const langSeg = (value, onChange) =>
   seg(LANG_ORDER.map(l => ({ value: l, label: langName(l, "native"), lang: l })), value, onChange, "Language");
 
 export function waiting(text = "Loading the database") {
-  return h("div", { class: "waiting" },
-    h("span", { html: '<svg viewBox="0 0 46 18"><path d="M1 10h9l3-7 4 13 4-14 3 9h21"/></svg>' }), text);
+  return h("div", { class: "waiting", role: "status" },
+    h("div", { class: "skeleton" }), h("div", { class: "skeleton" }), h("div", { class: "skeleton" }), h("p", {}, text));
+}
+
+// Big numbers count up once when they appear.
+export function countUp(el, to, format = fmt, ms = 1100) {
+  if (to == null || Number.isNaN(to)) { el.textContent = "–"; return; }
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = format(to); return; }
+  const t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = format(to * e);
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+export function greeting() {
+  const hr = new Date().getHours();
+  return hr < 5 ? "Good evening" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
 }
 
 export const wikiUrl = (lang, title) => `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`;
