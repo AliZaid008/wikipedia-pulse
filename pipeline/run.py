@@ -1,0 +1,93 @@
+"""One pipeline run: python -m pipeline.run
+
+Each step is independent: if one fails (a Wikimedia server is down, say), the others still
+run and the site keeps the last good data for that part.
+"""
+import datetime as dt
+import glob
+import os
+import time
+import traceback
+
+import pandas as pd
+
+from . import daily, forecast, hourly, namespaces, spikes, titles
+from .common import DATA, LANGS, log, path, read_json, save_log, write_json
+
+
+def step(name, fn, *args):
+    t0 = time.time()
+    try:
+        out = fn(*args)
+        log(f"[{name}] ok in {time.time() - t0:.0f}s")
+        return out
+    except Exception:
+        log(f"[{name}] FAILED\n{traceback.format_exc()}")
+        return None
+
+
+def main():
+    os.makedirs(DATA, exist_ok=True)
+    meta = read_json("meta.json", {})
+    ns = step("namespaces", namespaces.load)
+    if ns is None:
+        save_log()
+        raise SystemExit(1)
+    ns = namespaces.prepare(ns)
+
+    step("daily", daily.update, ns)
+    d = daily.load(days=90)
+    h = step("hourly", hourly.update, ns)
+    if h is None:
+        h = pd.read_parquet(os.path.join(DATA, "hourly.parquet")) if os.path.exists(os.path.join(DATA, "hourly.parquet")) else pd.DataFrame()
+
+    # English titles for what the site shows: recent top pages and this hour's pages
+    if len(d):
+        recent = d[(d["date"] > d["date"].max() - pd.Timedelta(days=14)) & (d["rank"] <= 300)][["lang", "title"]]
+        hour_titles = h[["lang", "title"]] if len(h) else recent.iloc[:0]
+        names = step("titles", titles.update, pd.concat([recent, hour_titles]))
+    else:
+        names = None
+    if names is None:
+        names = pd.read_parquet(titles.FILE) if os.path.exists(titles.FILE) else pd.DataFrame(columns=["lang", "title", "en_title"])
+
+    if len(d):
+        s = step("spikes", spikes.daily, daily.load(days=spikes.DAYS + 10))
+        if s is not None:
+            s = titles.english(s, names)
+            s.to_parquet(path("spikes.parquet"), index=False, compression="zstd")
+            st = spikes.stories(s)
+            st.to_parquet(path("stories.parquet"), index=False, compression="zstd")
+            log(f"spikes: {len(s)} spikes, {len(st)} stories in 2+ languages")
+    if len(h):
+        r = step("rising", spikes.rising, h)
+        if r is not None and len(r):
+            titles.english(r, names).to_parquet(path("rising.parquet"), index=False, compression="zstd")
+
+    # the forecast only changes when a new day arrives
+    newest_day = str(d["date"].max().date()) if len(d) else None
+    if newest_day and meta.get("forecast_day") != newest_day:
+        picks = forecast.choose(d)
+        series = step("series", forecast.update_series, picks)
+        if series is not None and len(series):
+            got = step("forecast", forecast.run, series)
+            if got is not None and got[1]:
+                meta["model"] = got[1]
+                meta["forecast_day"] = newest_day
+
+    files = sorted(os.path.relpath(f, DATA).replace(os.sep, "/") for f in glob.glob(os.path.join(DATA, "**", "*.parquet"), recursive=True))
+    meta.update({
+        "updated": dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "langs": {k: {"en": v[0], "native": v[1]} for k, v in LANGS.items()},
+        "latest_day": newest_day,
+        "first_day": str(daily.load()["date"].min().date()) if len(d) else None,
+        "latest_hour": str(pd.Timestamp(h["hour"].max())) if len(h) else None,
+        "files": files,
+        "sizes_mb": round(sum(os.path.getsize(os.path.join(DATA, f)) for f in files) / 1e6, 1),
+    })
+    write_json("meta.json", meta)
+    save_log()
+
+
+if __name__ == "__main__":
+    main()
