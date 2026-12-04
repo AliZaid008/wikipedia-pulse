@@ -226,8 +226,9 @@ h3 { font-size: 15px; font-weight: 550; margin: 0; }
 .row:hover + .row { box-shadow: none; }
 .row .rank { color: var(--ink-3); font-size: 13px; }
 .row .t { min-width: 0; }
-.row .t b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.row .t span { display: block; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .t b { display: block; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.row .t .tag { display: inline-flex; margin-left: 6px; vertical-align: 1px; }
+.row .t > span { display: block; font-size: 12.5px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
 .row .v { text-align: right; font-size: 13.5px; }
 .row .x { justify-self: end; font-weight: 550; font-size: 12.5px; padding: 3px 9px; border-radius: 99px; white-space: nowrap; }
 .row .x.up { background: var(--accent-soft); color: var(--accent); }
@@ -243,6 +244,7 @@ h3 { font-size: 15px; font-weight: 550; margin: 0; }
 .bars i.now { background: var(--accent); }
 .bars i.before { background: var(--ink); }
 .bars span { position: absolute; bottom: -20px; font-size: 11px; color: var(--ink-3); }
+.bars em { font-style: normal; font-size: 10.5px; color: var(--ink-2); margin-bottom: 4px; white-space: nowrap; }
 .bars .b:hover::after {
   content: attr(data-tip); position: absolute; bottom: calc(100% + 4px); white-space: pre; z-index: 3;
   background: var(--pill); color: var(--pill-ink); font-size: 12px; padding: 6px 9px; border-radius: 8px; line-height: 1.4;

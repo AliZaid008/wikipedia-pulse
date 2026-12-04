@@ -104,7 +104,7 @@ export const now = {
     const barEls = day.map(d => {
       const a = h("i", { class: "now" }), b = h("i", { class: "before" });
       const col = h("div", { class: "b", "data-tip": `${langName(d.lang)}\n${fmt(d.now)} last 24 h${d.before ? `\n${fmt(d.before)} the day before` : ""}` },
-        h("div", { class: "pair" }, d.before != null ? b : "", a), h("span", {}, d.lang.toUpperCase()));
+        h("em", { class: "num" }, fmt(d.now)), h("div", { class: "pair", style: { height: "calc(100% - 18px)" } }, d.before != null ? b : "", a), h("span", {}, d.lang.toUpperCase()));
       return { col, set: () => { a.style.height = (d.now / maxBar) * 100 + "%"; if (d.before != null) b.style.height = (d.before / maxBar) * 100 + "%"; } };
     });
     const barsCard = h("section", { class: "card" },

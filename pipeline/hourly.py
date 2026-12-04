@@ -18,6 +18,7 @@ from .namespaces import is_article
 
 FILE = os.path.join(DATA, "hourly.parquet")
 MIN_MOBILE_SHARE = 0.04
+_flagged = []          # (lang, title) caught as automated traffic during this run
 
 
 def _url(hour):
@@ -55,18 +56,27 @@ def _parse(file, hour, ns):
     # some titles arrive percent-encoded (%C3%A9...); the API uses plain text
     df["title"] = [unquote(t) if "%" in t else t for t in df["title"]]
     df = df.groupby(["lang", "title"], as_index=False)[["views", "mobile_views"]].sum()
+    df = df[[is_article(l, t, ns) for l, t in zip(df["lang"], df["title"])]]
     # People read Wikipedia on phones 40-80% of the time; crawlers almost never use the mobile
     # site. A busy page with under 4% mobile views is automated traffic.
     share = df["mobile_views"].fillna(0) / df["views"]
-    df = df[~((df["views"] >= 200) & (share < MIN_MOBILE_SHARE))].drop(columns="mobile_views")
-    df = df[[is_article(l, t, ns) for l, t in zip(df["lang"], df["title"])]]
+    bot = (df["views"] >= 200) & (share < MIN_MOBILE_SHARE)
+    _flagged.extend(zip(df.loc[bot, "lang"], df.loc[bot, "title"]))
+    df = df[~bot].drop(columns="mobile_views")
     df = df.sort_values(["lang", "views"], ascending=[True, False]).groupby("lang").head(HOURLY_TOP)
     df.insert(0, "hour", pd.Timestamp(hour))
     return df
 
 
-def update(ns):
+def flagged():
+    return list(_flagged)
+
+
+def update(ns, bots=frozenset()):
     old = pd.read_parquet(FILE) if os.path.exists(FILE) else pd.DataFrame(columns=["hour", "lang", "title", "views"])
+    if len(old):        # filters improve over time: apply today's rules to older hours too
+        keep = [is_article(l, t, ns) and (l, t) not in bots for l, t in zip(old["lang"], old["title"])]
+        old = old[keep]
     have = set(pd.to_datetime(old["hour"]).dt.to_pydatetime()) if len(old) else set()
     now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).replace(minute=0, second=0, microsecond=0)
     # newest first, so a short run still gets the latest hours
@@ -91,6 +101,7 @@ def update(ns):
         return df
     df["hour"] = pd.to_datetime(df["hour"])
     df = df[df["hour"] >= pd.Timestamp(wanted[-1])].drop_duplicates(["hour", "lang", "title"], keep="last")
+    df = df[[(l, t) not in bots for l, t in zip(df["lang"], df["title"])]]
     df = df.sort_values(["lang", "hour", "views"], ascending=[True, True, False]).astype({"views": "int32"})
     save(df, "hourly.parquet")
     return df

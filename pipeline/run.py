@@ -11,7 +11,7 @@ import traceback
 
 import pandas as pd
 
-from . import daily, forecast, hourly, namespaces, spikes, titles
+from . import bots, daily, forecast, hourly, namespaces, spikes, titles
 from .common import DATA, LANGS, log, read_json, save, save_log, write_json
 
 
@@ -49,9 +49,14 @@ def main():
         raise SystemExit(1)
     ns = namespaces.prepare(ns)
 
+    known_bots = bots.update([])
     step("daily", daily.update, ns)
+    h = step("hourly", hourly.update, ns, known_bots)
+    known_bots = bots.update(hourly.flagged())
+    step("bots", bots.clean_daily, known_bots)
+    if h is not None and len(h) and known_bots:
+        h = h[[(l, t) not in known_bots for l, t in zip(h["lang"], h["title"])]]
     d = daily.load(days=90)
-    h = step("hourly", hourly.update, ns)
     if h is None:
         h = pd.read_parquet(os.path.join(DATA, "hourly.parquet")) if os.path.exists(os.path.join(DATA, "hourly.parquet")) else pd.DataFrame()
 

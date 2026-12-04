@@ -61,7 +61,8 @@ def fake_get(url, params=None, stream=False, tries=4):
         if day >= common.today_utc():
             return None
         arts = [{"article": f"Topic_{p}", "views": int(level(lang, p, day))} for p in range(PAGES)]
-        arts += [{"article": "Main_Page", "views": 9_000_000}, {"article": "Special:Search", "views": 800_000}]
+        arts += [{"article": "Main_Page", "views": 9_000_000}, {"article": "Special:Search", "views": 800_000},
+                 {"article": "Bot_target", "views": 700_000}]          # a crawler, only visible as such hourly
         arts.sort(key=lambda a: -a["views"])
         for i, a in enumerate(arts[:1000]):
             a["rank"] = i + 1
@@ -79,6 +80,7 @@ def fake_get(url, params=None, stream=False, tries=4):
                 lines.append(f"{lang}.m Topic_{p} {int(v * 0.6)} 0")
             lines.append(f"{lang} Main_Page 50000 0")
             lines.append(f"{lang}.d some_word 999999 0")            # wiktionary: must be ignored
+            lines.append(f"{lang} Bot_target 30000 0")              # desktop only: automated traffic
         lines.append('en Weird"Quote 5 0')
         lines.append("en Caf%C3%A9 30000 0")
         return Resp(raw=gzip.compress("\n".join(lines).encode()))
