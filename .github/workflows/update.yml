@@ -40,6 +40,18 @@ jobs:
         env:
           PULSE_HOURLY_MAX: "12"
 
+      # DuckDB in the browser loads its Parquet reader as an extension. We keep DuckDB's own
+      # signed copy next to the data, so the site does not depend on another server.
+      - name: Keep DuckDB's Parquet reader with the site
+        run: |
+          for b in wasm_eh wasm_mvp; do
+            f="data/_ext/${DUCKDB_VERSION}/$b/parquet.duckdb_extension.wasm"
+            mkdir -p "$(dirname "$f")"
+            [ -s "$f" ] || curl -fsSL -o "$f" "https://extensions.duckdb.org/${DUCKDB_VERSION}/$b/parquet.duckdb_extension.wasm" || rm -f "$f"
+          done
+        env:
+          DUCKDB_VERSION: v1.4.3      # the DuckDB inside duckdb-wasm 1.32.0
+
       # The data branch is replaced on every run (one commit, no history), so the repository
       # does not grow by a few megabytes every hour.
       - name: Save the data
