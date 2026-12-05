@@ -128,7 +128,7 @@ function playIntro() {
   requestAnimationFrame(() => film.classList.add("ready"));
   enter.focus({ preventScroll: true });
 
-  const path = film.querySelector("path");
+  const path = film.querySelector("svg.trace path");
   const len = path.getTotalLength();
   path.style.strokeDasharray = `${len}`;
   path.style.strokeDashoffset = `${len}`;
