@@ -41,6 +41,8 @@ def adult_known():
     if flagged_en and os.path.exists(names):
         n = pd.read_parquet(names)
         out |= {(l, t) for l, t, e in zip(n["lang"], n["title"], n["en_title"]) if e in flagged_en}
+    # the same name in other languages (performers' names rarely change)
+    out |= {(l, t) for l in LANGS for t in flagged_en}
     return out
 
 

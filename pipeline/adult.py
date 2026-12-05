@@ -15,8 +15,9 @@ from .common import LANGS, get, log, read_json, write_json
 LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adult.txt")
 BATCH = 50
 CATEGORY = re.compile(
-    r"pornograph|adult (film|video|entertainment|actors|actresses)|erotic (film )?actresses|"
-    r"avn award|xbiz award|japanese av idols|webcam models|camgirls",
+    r"pornographic (film )?(actors|actresses|performers)|av (idols|actresses)|webcam models|camgirls|"
+    r"pornograph\w* (web)?sites|pornography websites|pornographic film studios|pornography companies|"
+    r"pornography genres|pornography terminology|sex positions|sexual acts|avn award winners|xbiz award winners",
     re.I)
 # categories that mention pornography without the page being porn: crimes and court cases,
 # activists and critics, and films, books or shows about the industry
@@ -24,7 +25,7 @@ NOT_ADULT = re.compile(
     r"child pornography|convict|offen[cs]e|crime|criminal|abuse|trial|scandal|anti-pornograph|"
     r"activist|critic|feminis|law|films? about|novels?|books?|fiction|songs?|television|documentar",
     re.I)
-VERSION = 2          # raise when the rules change, so every title is checked again
+VERSION = 3          # raise when the rules change, so flagged titles are checked again
 
 def listed():
     out = set()
@@ -69,7 +70,9 @@ def update(pages, names):
     Returns the set of adult (lang, title) pairs among everything we know."""
     cache = read_json("adult.json", {})
     if cache.get("_version") != VERSION:
-        cache = {"_version": VERSION}
+        # the rules only ever get narrower, so pages cleared before stay cleared
+        cache = {t: v for t, v in cache.items() if v is False}
+        cache["_version"] = VERSION
     m = pages.drop_duplicates().merge(names, on=["lang", "title"], how="left")
     m.loc[m["lang"] == "en", "en_title"] = m.loc[m["lang"] == "en", "title"]
     todo = sorted({t for t in m["en_title"].dropna() if t not in cache})
@@ -89,4 +92,6 @@ def update(pages, names):
     hand = listed()
     allnames = names[["lang", "title", "en_title"]]
     by_en = {(l, t) for l, t, e in zip(allnames["lang"], allnames["title"], allnames["en_title"]) if e in bad_en}
+    # a performer's name is usually the same in every Latin-script Wikipedia
+    by_en |= {(l, t) for l, t in zip(pages["lang"], pages["title"]) if t in bad_en}
     return hand | by_en | {("en", t) for t in bad_en}
