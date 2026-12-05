@@ -16,6 +16,20 @@ from .common import DATA, log, read_json, save, write_json
 MIN_HOURS = 2
 
 
+EXCLUDE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exclude.txt")
+
+
+def excluded():
+    """Pages removed by hand (pipeline/exclude.txt), each with its reason written above it."""
+    out = set()
+    with open(EXCLUDE, encoding="utf-8") as f:
+        for line in f:
+            if line.strip() and not line.startswith("#"):
+                lang, title = line.rstrip("\n").split("\t", 1)
+                out.add((lang.strip(), title.strip()))
+    return out
+
+
 def update(found):
     """found: list of (lang, title) caught in this run's hours. Returns the set of bot pages."""
     counts = read_json("bots.json", {})
@@ -24,7 +38,7 @@ def update(found):
         counts[lang][title] = counts[lang].get(title, 0) + 1
     if found:
         write_json("bots.json", counts)
-    return {(l, t) for l, d in counts.items() for t, n in d.items() if n >= MIN_HOURS}
+    return {(l, t) for l, d in counts.items() for t, n in d.items() if n >= MIN_HOURS} | excluded()
 
 
 def clean_daily(bots):

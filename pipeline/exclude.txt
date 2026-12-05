@@ -1,0 +1,8 @@
+# Pages removed by hand: automated traffic that the mobile-share rule does not catch.
+# One page per line: language, a tab, the title. Write the reason above each entry.
+
+# 75 million "human" views a year with no matching news or search interest; the same
+# pattern shows up in Arabic. A known crawler target.
+en	.xxx
+ar	.xxx
+ar	Xxxx_(توضيح)

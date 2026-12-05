@@ -50,7 +50,9 @@ Some decisions worth explaining:
 - **Bots and junk are filtered.** Each wiki's own namespace names (Special:, Spezial:, خاص: and so on) and
   main page are read from its API. Titles starting with a lowercase letter are not articles. In the hourly
   data, busy pages with almost no mobile readers are automated traffic, because people read Wikipedia on
-  their phones 40 to 80 percent of the time.
+  their phones 40 to 80 percent of the time. Pages caught that way in two different hours are removed from every table,
+  the past year included. A few crawler targets that slip past that rule are listed by hand, with the
+  reason, in `pipeline/exclude.txt`.
 - **The forecast is tested, not just shown.** The model is trained without the last 28 days, then
   predicts them, and its error is compared with "same as yesterday" and "same day last week". The site
   shows the result whichever way it goes.
