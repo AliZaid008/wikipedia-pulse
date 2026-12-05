@@ -70,6 +70,10 @@ jobs:
           cp -r site/. _site/
           cp -r data _site/data
           rm -rf _site/data/.git
+          # a version on every file name, so browsers load new styles and code after each change
+          v="${GITHUB_SHA::8}"
+          sed -i "s#href=\"style.css\"#href=\"style.css?v=$v\"#; s#src=\"js/app.js\"#src=\"js/app.js?v=$v\"#" _site/index.html
+          sed -i -E "s#(from \"\./[a-z]+\.js)\"#\1?v=$v\"#g; s#(import\(\"\./[a-z]+\.js)\"#\1?v=$v\"#g" _site/js/*.js
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -1,0 +1,64 @@
+# Adult pages kept out of the site by hand. Same format as exclude.txt: language
+# (or * for every language), a tab, the title. Adult performers and porn sites are also
+# caught automatically from their English Wikipedia categories (see adult.py); this list
+# is for what the categories miss.
+
+# Arabic: "جنس" means both "genus" and "sex". Since September 2026 these two pages get
+# 10-15 times their usual traffic, mostly after midnight, from people searching for the
+# other meaning. Not interest in dogs or horses.
+ar	كلب_(جنس)
+ar	خيل_(جنس)
+
+# Arabic titles that contain "سكس" in transliteration and get their traffic from porn searches.
+ar	سكس_بستلس
+ar	نو_سكس_فور_بن
+ar	يور_سويت_سكس_سكس_سكس
+ar	كسكس
+
+# Pornography and porn sites under their article names.
+*	Pornhub
+*	XNXX
+*	Xnxx.com
+*	XHamster
+*	XVideos
+*	OnlyFans
+en	Pornography
+es	Pornografía
+es	Pornografía_en_Internet
+fr	Pornographie
+pt	Pornografia
+ru	Порнография
+en	Erotic_photography
+fr	Une_liaison_pornographique
+ja	オーラルセックス
+ar	فلم_إباحي
+ar	مواقع_إباحية
+ar	إباحية
+ar	إباحية_حسب_المنطقة
+ar	ممثل_إباحي
+ar	إباحية_الأطفال
+ar	جنس_ناعم_(فلم)
+ar	مص_القضيب
+ar	رضاعة_جنسية
+ar	المثلية_الجنسية_في_الحيوان
+ar	جنسانية_المراهقين
+ar	رجال_يمارسون_الجنس_مع_رجال
+ar	الجنس_في_الإعلانات
+
+# Adult performers and creators, in case their categories are missing in some language.
+*	Mia_Khalifa
+ar	ميا_خليفة
+ar	آمارنا_ميلر
+ar	أنجيلا_وايت
+*	Bonnie_Blue
+*	Bonnie_Blue_(actress)
+*	Sophie_Rain
+*	Lily_Phillips
+*	Abella_Danger
+*	Lana_Rhoades
+*	Sweetie_Fox
+*	Annie_Knight
+*	Johnny_Sins
+*	Riley_Reid
+*	Eva_Elfie
+ja	三上悠亜

@@ -497,8 +497,7 @@ footer a { color: var(--ink-2); }
 .ticker .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: beat-o 1.6s infinite; }
 @keyframes beat-o { 0% { box-shadow: 0 0 0 0 rgba(242, 96, 43, .55); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
 .ticker .track-wrap { overflow: hidden; flex: 1; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
-.ticker .track { display: flex; gap: 10px; width: max-content; animation: ticker var(--dur, 60s) linear infinite; }
-.ticker:hover .track { animation-play-state: paused; }
+.ticker .track { display: flex; gap: 10px; width: max-content; will-change: transform; }
 @keyframes ticker { to { transform: translateX(-50%); } }
 .ticker button { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--card-2); border-radius: 99px; padding: 6px 12px 6px 6px; font-size: 13px; cursor: pointer; white-space: nowrap; transition: background .2s; }
 .ticker button:hover { background: var(--accent-soft); }
@@ -665,3 +664,10 @@ html[data-theme="dark"] { --accent: #ec7a44; --accent-2: #f29a68; --accent-soft:
 .intro-film .tagline i { color: var(--accent-2); }
 .intro-film .langs { color: var(--accent-2); }
 .intro-film .skip { background: rgba(255, 255, 255, .06); }
+
+/* the ticker keeps moving during the theme reveal instead of freezing in the snapshot */
+.ticker .track-wrap { view-transition-name: ticker-track; }
+::view-transition-old(ticker-track) { display: none; }
+::view-transition-new(ticker-track) { animation: none; }
+
+.drawer-en { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }

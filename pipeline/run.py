@@ -11,7 +11,7 @@ import traceback
 
 import pandas as pd
 
-from . import bots, daily, forecast, hourly, namespaces, spikes, titles
+from . import adult, bots, daily, forecast, hourly, namespaces, spikes, titles
 from .common import DATA, LANGS, log, read_json, save, save_log, write_json
 
 
@@ -69,6 +69,25 @@ def main():
         names = None
     if names is None:
         names = pd.read_parquet(titles.FILE) if os.path.exists(titles.FILE) else pd.DataFrame(columns=["lang", "title", "en_title"])
+
+    # adult pages (porn performers, creators, sites) are dropped like bot pages
+    if len(d):
+        found = step("adult", adult.update, pd.concat([recent, hour_titles]), names)
+        if found and not found <= known_bots:
+            known_bots = known_bots | found
+            step("bots", bots.clean_daily, known_bots)
+            if len(h):
+                h = h[[(l, t) not in known_bots for l, t in zip(h["lang"], h["title"])]]
+                save(h, "hourly.parquet")
+            d = daily.load(days=90)
+            # the forecast tables only refresh once a day, so drop removed pages from them now
+            for name in ("forecast.parquet", "series.parquet"):
+                f = os.path.join(DATA, name)
+                if os.path.exists(f):
+                    t = pd.read_parquet(f)
+                    keep = [(l, x) not in known_bots for l, x in zip(t["lang"], t["title"])]
+                    if not all(keep):
+                        save(t[keep], name)
 
     if len(d):
         s = step("spikes", spikes.daily, daily.load(days=spikes.DAYS + 10))

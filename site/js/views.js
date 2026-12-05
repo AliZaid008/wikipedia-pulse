@@ -127,10 +127,12 @@ export const now = {
     if (items.length >= 4) {
       const one = r => h("button", { type: "button", onclick: () => openPage(r.lang, r.title), title: englishOf(r.lang, { en_title: r.en }) || "" },
         chip(r.lang), h("b", { class: "num" }, times(r.ratio)), h("span", { dir: "auto" }, show(r.title)));
-      const track = h("div", { class: "track", style: { "--dur": Math.max(30, items.length * 4.5) + "s" } }, items.map(one), items.map(r => {
+      const track = h("div", { class: "track" }, items.map(one), items.map(r => {
         const b = one(r); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; return b; }));
-      main.append(h("section", { class: "card section ticker", style: { padding: "10px 0" }, "aria-label": "Climbing right now" },
-        h("span", { class: "live" }, h("i"), "Climbing now"), h("div", { class: "track-wrap" }, track)));
+      const box = h("section", { class: "card section ticker", style: { padding: "10px 0" }, "aria-label": "Climbing right now" },
+        h("span", { class: "live" }, h("i"), "Climbing now"), h("div", { class: "track-wrap" }, track));
+      main.append(box);
+      onCleanup(glide(box, track, Math.max(30, items.length * 4.5)));
     }
 
     // ---- seismogram
@@ -711,3 +713,23 @@ export const sql = {
     } catch (e) { failed(box, e); }
   },
 };
+
+// The ticker moves in JavaScript rather than CSS so it can ease to a stop under the mouse
+// (and back up again) instead of freezing, and keep its place through the theme change.
+function glide(box, track, seconds) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
+  let x = 0, speed = 1, target = 1, last = performance.now(), frame;
+  const slow = () => { target = 0; }, go = () => { target = 1; };
+  box.addEventListener("pointerenter", slow); box.addEventListener("pointerleave", go);
+  box.addEventListener("focusin", slow); box.addEventListener("focusout", go);
+  const tick = now => {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    speed += (target - speed) * (1 - Math.exp(-dt * 5));       // about half a second to settle
+    const half = track.scrollWidth / 2;
+    if (half) { x -= speed * dt * half / seconds; if (x <= -half) x += half; }
+    track.style.transform = `translate3d(${x}px,0,0)`;
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  return () => cancelAnimationFrame(frame);
+}

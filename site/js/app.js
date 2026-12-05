@@ -43,29 +43,46 @@ async function boot() {
 // Keyboard sounds, made in the browser (no audio files): a short burst of filtered noise for
 // the click and a soft low thump for the key bottoming out, slightly different every time.
 const keys = {
-  ctx: null,
+  ctx: null, out: null,
   start() {
-    try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch { this.ctx = null; }
+    try {
+      if (!this.ctx) {
+        const ac = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        // everything goes through a gentle low-pass and a little room, so no key sounds sharp
+        const tone = ac.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 2400; tone.Q.value = .5;
+        const room = ac.createConvolver(), len = Math.ceil(ac.sampleRate * .7);
+        const ir = ac.createBuffer(2, len, ac.sampleRate);
+        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
+        room.buffer = ir;
+        const dry = ac.createGain(), wet = ac.createGain(); dry.gain.value = .9; wet.gain.value = .16;
+        tone.connect(dry).connect(ac.destination); tone.connect(room).connect(wet).connect(ac.destination);
+        this.out = tone;
+      }
+      this.ctx.resume();
+    } catch { this.ctx = null; }
   },
+  // A soft "thock": a rounded body tone plus a short, muffled tap, both faded in over a
+  // couple of milliseconds. Slightly different every time, like real fingers.
   press(heavy = false) {
     const ac = this.ctx;
     if (!ac) return;
-    const t = ac.currentTime, len = heavy ? .09 : .05;
-    const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, heavy ? 3 : 5);
-    const noise = ac.createBufferSource(); noise.buffer = buf;
-    const band = ac.createBiquadFilter(); band.type = "bandpass";
-    band.frequency.value = (heavy ? 1500 : 2600) + Math.random() * 900; band.Q.value = .9;
-    const gain = ac.createGain(); gain.gain.value = (heavy ? .5 : .32) * (.8 + Math.random() * .4);
-    noise.connect(band).connect(gain).connect(ac.destination);
-    noise.start(t);
-    const thump = ac.createOscillator(), tg = ac.createGain();
-    thump.frequency.setValueAtTime(heavy ? 120 : 170 + Math.random() * 40, t);
-    thump.frequency.exponentialRampToValueAtTime(60, t + .06);
-    tg.gain.setValueAtTime(heavy ? .22 : .1, t); tg.gain.exponentialRampToValueAtTime(.0001, t + .08);
-    thump.connect(tg).connect(ac.destination);
-    thump.start(t); thump.stop(t + .09);
+    const t = ac.currentTime + .005, vary = .9 + Math.random() * .2;
+    const body = ac.createOscillator(), bg = ac.createGain();
+    body.type = "sine";
+    body.frequency.setValueAtTime((heavy ? 150 : 210) * vary, t);
+    body.frequency.exponentialRampToValueAtTime(heavy ? 85 : 120, t + .07);
+    bg.gain.setValueAtTime(0, t);
+    bg.gain.linearRampToValueAtTime((heavy ? .3 : .2) * vary, t + .003);
+    bg.gain.exponentialRampToValueAtTime(.0001, t + (heavy ? .14 : .09));
+    body.connect(bg).connect(this.out); body.start(t); body.stop(t + .16);
+
+    const len = Math.ceil(ac.sampleRate * .03), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
+    const tap = ac.createBufferSource(); tap.buffer = buf;
+    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = (heavy ? 900 : 1300) * vary;
+    const tg = ac.createGain();
+    tg.gain.setValueAtTime(0, t); tg.gain.linearRampToValueAtTime((heavy ? .55 : .4) * vary, t + .002);
+    tap.connect(lp).connect(tg).connect(this.out); tap.start(t);
   },
 };
 
@@ -315,9 +332,9 @@ export async function openPage(lang, title) {
   const chartBox = h("div", { class: "chart", id: "drawer-chart" });
   const summary = h("div", {}, h("div", { class: "skeleton", style: { height: "70px" } }));
   const facts = h("div", { class: "facts" });
+  const compare = h("button", { class: "btn quiet", onclick: () => go("compare/" + encodeURIComponent(key(lang, title))) }, "Compare");
   const actions = h("div", { class: "actions" },
-    h("a", { class: "btn", href: wikiUrl(lang, title), target: "_blank", rel: "noopener" }, "Read on Wikipedia"),
-    h("button", { class: "btn quiet", onclick: () => go("compare/" + encodeURIComponent(key(lang, title))) }, "Compare"));
+    h("a", { class: "btn", href: wikiUrl(lang, title), target: "_blank", rel: "noopener" }, "Read on Wikipedia"), compare);
   body.replaceChildren(summary, facts, h("h3", { style: { margin: "4px 0 8px" } }, "Daily views, last 90 days"), chartBox,
     h("p", { class: "note" }, "Gaps mean the page was outside the top 1000 that day."), actions);
   scrim.hidden = false;
@@ -325,12 +342,31 @@ export async function openPage(lang, title) {
   drawer.setAttribute("aria-hidden", "false");
   document.getElementById("drawer-close").focus();
 
-  fetch(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)
-    .then(r => (r.ok ? r.json() : null))
-    .then(s => summary.replaceChildren(
+  // Pages from other languages are explained in English when an English article exists,
+  // with buttons to both the English article and the original one.
+  const titleEl = document.getElementById("drawer-title");
+  titleEl.nextElementSibling?.classList.contains("drawer-en") && titleEl.nextElementSibling.remove();
+  const summaryOf = (l, t) => fetch(`https://${l}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`).then(r => (r.ok ? r.json() : null));
+  const englishTitle = lang === "en" ? Promise.resolve(null) :
+    fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=langlinks&lllang=en&redirects=1&format=json&formatversion=2&origin=*&titles=${encodeURIComponent(title)}`)
+      .then(r => r.json()).then(j => j?.query?.pages?.[0]?.langlinks?.[0]?.title || null).catch(() => null);
+  englishTitle.then(async en => {
+    const s = await (en ? summaryOf("en", en) : summaryOf(lang, title));
+    if (drawer.getAttribute("aria-hidden") === "true") return;
+    if (en) {
+      titleEl.after(h("p", { class: "drawer-en" }, `English: ${en}`));
+      actions.replaceChildren(
+        h("a", { class: "btn", href: wikiUrl("en", en.replace(/ /g, "_")), target: "_blank", rel: "noopener" }, "Read in English"),
+        h("a", { class: "btn quiet", href: wikiUrl(lang, title), target: "_blank", rel: "noopener" }, `Read in ${langName(lang)}`), compare);
+    } else if (lang !== "en") {
+      actions.replaceChildren(
+        h("a", { class: "btn", href: wikiUrl(lang, title), target: "_blank", rel: "noopener" }, `Read on ${langName(lang)} Wikipedia`), compare);
+    }
+    summary.replaceChildren(
       s?.description ? h("p", { class: "desc", dir: "auto" }, s.description) : "",
-      s?.extract ? h("p", { class: "extract", dir: "auto" }, s.extract) : h("p", { class: "extract faint" }, "No summary available.")))
-    .catch(() => summary.replaceChildren(h("p", { class: "extract faint" }, "Wikipedia's summary could not be loaded.")));
+      s?.extract ? h("p", { class: "extract", dir: "auto" }, s.extract) : h("p", { class: "extract faint" }, "No summary available."),
+      lang !== "en" && !en ? h("p", { class: "note" }, `There is no English article for this page yet, so the summary is from ${langName(lang)} Wikipedia.`) : "");
+  }).catch(() => summary.replaceChildren(h("p", { class: "extract faint" }, "Wikipedia's summary could not be loaded.")));
 
   try {
     await db.start(state.meta);

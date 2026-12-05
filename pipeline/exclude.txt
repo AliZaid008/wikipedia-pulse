@@ -7,3 +7,6 @@
 # Wikipedias. A known crawler target.
 *	.xxx
 ar	Xxxx_(توضيح)
+
+# The Arabic home page under its old name, which still gets traffic through a redirect.
+ar	الصفحة_الرئيسية

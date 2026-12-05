@@ -11,6 +11,7 @@ import os
 
 import pandas as pd
 
+from . import adult
 from .common import DATA, LANGS, log, read_json, save, write_json
 
 MIN_HOURS = 2
@@ -31,6 +32,18 @@ def excluded():
     return out
 
 
+def adult_known():
+    """Adult pages from the hand list and from earlier category checks."""
+    import pandas as pd
+    hand, flagged_en = adult.known()
+    out = set(hand) | {("en", t) for t in flagged_en}
+    names = os.path.join(DATA, "titles.parquet")
+    if flagged_en and os.path.exists(names):
+        n = pd.read_parquet(names)
+        out |= {(l, t) for l, t, e in zip(n["lang"], n["title"], n["en_title"]) if e in flagged_en}
+    return out
+
+
 def update(found):
     """found: list of (lang, title) caught in this run's hours. Returns the set of bot pages."""
     counts = read_json("bots.json", {})
@@ -39,7 +52,7 @@ def update(found):
         counts[lang][title] = counts[lang].get(title, 0) + 1
     if found:
         write_json("bots.json", counts)
-    return {(l, t) for l, d in counts.items() for t, n in d.items() if n >= MIN_HOURS} | excluded()
+    return {(l, t) for l, d in counts.items() for t, n in d.items() if n >= MIN_HOURS} | excluded() | adult_known()
 
 
 def clean_daily(bots):

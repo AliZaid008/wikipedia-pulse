@@ -13,7 +13,7 @@ from urllib.parse import unquote
 
 import numpy as np
 
-from pipeline import common, daily, forecast, hourly, namespaces, run, titles
+from pipeline import adult, common, daily, forecast, hourly, namespaces, run, titles
 
 LANGS = list(common.LANGS)
 PAGES = 1400
@@ -53,6 +53,9 @@ def fake_get(url, params=None, stream=False, tries=4):
                                                   "6": {"id": 6, "name": "File", "canonical": "File"}},
                                    "namespacealiases": [{"id": 6, "alias": "Image"}]}})
         ts = params["titles"].split("|")
+        if params.get("prop") == "categories":
+            return Resp({"query": {"pages": [{"title": t, "categories": [{"title": "Category:American pornographic film actresses"}] if t.endswith(" 12") else []}
+                                             for t in ts]}})
         return Resp({"query": {"pages": [{"title": t, "langlinks": [{"lang": "en", "title": "Page " + t.split()[-1]}]}
                                          for t in ts if not t.endswith("7")]}})
     m = re.search(r"/top/(\w+)\.wikipedia/all-access/(\d+)/(\d+)/(\d+)", url)
@@ -96,7 +99,7 @@ def fake_get(url, params=None, stream=False, tries=4):
     raise AssertionError("unexpected url " + url)
 
 
-for mod in (common, daily, forecast, hourly, namespaces, titles):
+for mod in (adult, common, daily, forecast, hourly, namespaces, titles):
     mod.get = fake_get
 
 if __name__ == "__main__":
