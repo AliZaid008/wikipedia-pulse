@@ -85,15 +85,26 @@ function playIntro() {
   const tagline = h("div", { class: "tagline" }, "what the world reads, ", h("i", {}, "hour by hour"));
   const n = h("div", { class: "n" }, "0"), names = h("div", { class: "langs" });
   const enter = h("button", { class: "enter", type: "button" }, h("span", { class: "ring" }), "Enter");
+  // faint real page titles from every language drift behind everything
+  const words = LANG_ORDER.flatMap(l => (p.risers[l] || []).map(r => show(r.title))).slice(0, 30);
+  const drift = h("div", { class: "drift", "aria-hidden": "true" }, words.map((w, i) => {
+    const size = 14 + ((i * 7) % 5) * 7, dur = 38 + (i % 6) * 9;
+    return h("span", { style: { left: ((i * 37) % 100) - 10 + "%", top: ((i * 53) % 96) + "%", fontSize: size + "px",
+      opacity: (.03 + ((i * 3) % 5) * .011).toFixed(3), animationDuration: dur + "s", animationDelay: -(i * 3.1) + "s",
+      "--dx": (i % 2 ? 1 : -1) * (60 + (i % 4) * 30) + "px", "--dy": (i % 3 - 1) * 40 + "px" } }, w);
+  }));
   const film = h("div", { class: "intro-film gate", role: "dialog", "aria-label": "Introduction" },
-    h("div", { class: "grain" }), h("div", { class: "bars-top" }), h("div", { class: "bars-bottom" }),
+    h("div", { class: "glow" }), drift, h("div", { class: "grain" }), h("div", { class: "vignette" }),
+    h("div", { class: "bars-top" }), h("div", { class: "bars-bottom" }),
     h("div", { html: `<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${pathD}"/></svg>` }),
     h("div", { class: "title-card" }, h("div", { class: "line1" }, presents, caret), word, tagline),
     h("div", { class: "center" }, n, h("div", { class: "what" }, "pages read in the last hour, across eight Wikipedias"), names),
-    h("div", { class: "gate-ui" }, h("div", { class: "gate-name" }, "Ali Hamandi"), enter, h("div", { class: "gate-hint" }, "Sound on for the full experience")),
+    h("div", { class: "gate-ui" }, h("div", { class: "gate-name" }, "Ali Hamandi"),
+      h("div", { class: "gate-sub" }, "A live data project"), enter, h("div", { class: "gate-hint" }, "Sound on for the full experience")),
     h("button", { class: "skip", type: "button" }, "Skip intro"));
   document.body.append(film);
   document.documentElement.style.overflow = "hidden";
+  document.documentElement.classList.add("intro-behind");
   requestAnimationFrame(() => film.classList.add("ready"));
   enter.focus({ preventScroll: true });
 
@@ -123,7 +134,10 @@ function playIntro() {
     film.classList.add("playing");
     await sleep(700);                                   // letterbox settles
     film.classList.add("t1");
-    await type(presents, "Ali Hamandi presents", 72);
+    const me = h("span", { class: "me" });
+    presents.append(me);
+    await type(me, "Ali Hamandi", 80);
+    await type(presents, " presents", 70);
     await sleep(520);
     caret.classList.add("down");
     film.classList.add("t2");
@@ -151,18 +165,38 @@ function playIntro() {
     if (done) return;
     done = true;
     clearInterval(timer);
+    const root = document.documentElement;
     n.textContent = full(totals.at(-1));
-    film.classList.add("open", "leaving");
+    film.querySelector(".title-card")?.classList.add("away");
     const hero = document.querySelector("main .hero");
-    const r = hero?.getBoundingClientRect();
+    const target = hero?.querySelector(".big .num");
+    // the dashboard is drawn at 98.5% while the intro plays; work out where things will be at 100%
+    const sr = document.querySelector(".shell").getBoundingClientRect();
+    const cx = sr.left + sr.width / 2, cy = sr.top + sr.height / 2, S = 0.985;
+    const settle = b => b && { left: cx + (b.left - cx) / S, top: cy + (b.top - cy) / S, right: cx + (b.right - cx) / S, bottom: cy + (b.bottom - cy) / S,
+      get height() { return this.bottom - this.top; } };
+    const r = settle(hero?.getBoundingClientRect());
+    const visible = r && r.bottom > 0 && r.top < innerHeight;
+    if (target) target.textContent = full(totals.at(-1));     // the card already shows the final number
+    film.classList.add("open", "leaving");
+    root.classList.remove("intro-behind");                      // dashboard comes into focus
+    if (visible && film.classList.contains("show-n")) {
+      // FLIP: move the big number from the centre of the screen onto the card's number
+      const from = n.getBoundingClientRect(), to = settle(target.getBoundingClientRect());
+      const k = to.height / from.height;
+      n.animate([{ transform: "none" }, { transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${k})` }],
+        { duration: 1050, easing: "cubic-bezier(.65,0,.25,1)", fill: "forwards" });
+    } else {
+      n.style.transition = "opacity .4s"; n.style.opacity = "0";
+    }
     requestAnimationFrame(() => {
-      if (r && r.bottom > 0 && r.top < innerHeight) {
+      if (visible) {
         film.style.clipPath = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 22px)`;
-        film.style.background = "#f2602b";
+        film.style.backgroundColor = "#f2602b";
       }
       film.style.opacity = "0";
     });
-    setTimeout(() => { film.remove(); document.documentElement.style.overflow = ""; }, 1300);
+    setTimeout(() => { film.remove(); root.style.overflow = ""; }, 1500);
   }
 
   film.style.clipPath = "inset(0px 0px 0px 0px round 0px)";

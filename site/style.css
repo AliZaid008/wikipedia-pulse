@@ -569,3 +569,38 @@ footer a { color: var(--ink-2); }
 .intro-film.show-n .center { opacity: 1; }
 .intro-film .skip { opacity: .7; }
 .intro-film .skip:hover { opacity: 1; }
+
+/* ------------------------------------------------------------------ intro: atmosphere, name, handoff */
+.intro-film .grain { animation: none; inset: 0; opacity: .05; }
+.intro-film .glow { position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(42% 38% at 50% 52%, rgba(242, 96, 43, .22), transparent 70%), radial-gradient(70% 60% at 50% 120%, rgba(242, 96, 43, .12), transparent 70%);
+  animation: breathe 6s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .55; transform: scale(1.06); } }
+.intro-film .vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .55) 100%); }
+.intro-film .drift { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; opacity: 0; transition: opacity 2.4s var(--ease); }
+.intro-film.ready .drift { opacity: 1; }
+.intro-film .drift span { position: absolute; white-space: nowrap; color: #fff; font-weight: 500; will-change: transform; animation: drift linear infinite; }
+@keyframes drift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(var(--dx), var(--dy), 0); } }
+.intro-film.leaving .drift, .intro-film.leaving .glow { opacity: 0; transition: opacity .6s; }
+
+.intro-film .gate-name { font-size: clamp(42px, 7vw, 92px); letter-spacing: -.03em; text-transform: none; font-weight: 600; padding: 0; line-height: 1.05;
+  background: linear-gradient(100deg, #ffb07a 0%, #ff7a3d 40%, #f2602b 70%, #ffb07a 100%); background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: sheen 5s ease-in-out infinite; transform: translateY(10px); transition: opacity 1.4s .15s var(--ease), transform 1.6s .15s var(--ease); }
+.intro-film.ready .gate-name { transform: none; }
+@keyframes sheen { 50% { background-position: 100% 0; } }
+.intro-film .gate-sub { font-size: 14px; color: #9aa0a9; letter-spacing: .04em; margin-top: -10px; opacity: 0; transition: opacity 1.2s .45s; }
+.intro-film.ready .gate-sub { opacity: 1; }
+.intro-film .presents .me { color: var(--accent-2); font-weight: 600; }
+.intro-film .presents { font-size: clamp(17px, 1.9vw, 24px); color: #aeb4bd; }
+.intro-film .line1 { height: 34px; }
+
+/* the number flies into the hero card; .what and .langs fade first */
+.intro-film.leaving { transition: clip-path 1.05s cubic-bezier(.65, 0, .25, 1), background-color 1.05s cubic-bezier(.65, 0, .25, 1), opacity .4s 1s; }
+.intro-film.leaving .center { opacity: 1 !important; }
+.intro-film.leaving .what, .intro-film.leaving .langs, .intro-film.leaving svg.trace, .intro-film.leaving .skip { opacity: 0; transition: opacity .35s; }
+.intro-film .n { transform-origin: 0 0; }
+.intro-film .center { will-change: transform; }
+
+/* the dashboard behind comes into focus as the intro leaves */
+.shell, .rail { transition: filter 1.2s var(--ease), transform 1.2s var(--ease), opacity 1.2s var(--ease); }
+html.intro-behind .shell, html.intro-behind .rail { filter: blur(10px) saturate(.8); transform: scale(.985); opacity: .5; }
