@@ -668,3 +668,6 @@ html[data-theme="dark"] { --accent: #ec7a44; --accent-2: #f29a68; --accent-soft:
 ::view-transition-new(ticker-track) { animation: none; }
 
 .drawer-en { margin: 2px 0 0; color: var(--ink-2); font-size: 14px; }
+
+/* the main area takes focus after a page change so screen readers announce it; no ring needed */
+#view:focus, #view:focus-visible { outline: none; }
