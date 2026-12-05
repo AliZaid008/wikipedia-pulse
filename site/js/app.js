@@ -9,6 +9,38 @@ const nav = document.getElementById("nav");
 const status = document.getElementById("status");
 let current = null, cleanup = [];
 
+// ------------------------------------------------------------------ start
+async function boot() {
+  try {
+    const [meta, pulse] = await Promise.all([
+      fetch("data/meta.json", { cache: "no-cache" }).then(r => r.json()),
+      fetch("data/pulse.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    state.meta = meta;
+    state.pulse = pulse;
+  } catch {
+    main.replaceChildren(h("div", { class: "empty" }, h("h1", {}, "The data is not here yet"),
+      h("p", { class: "lede" }, "The pipeline has not published its first run. It runs every hour; check back soon.")));
+    setStatus("No data yet", true);
+    return;
+  }
+  setStatus("Loading the database", true);
+  db.start(state.meta).then(() => setStatus(`Updated ${ago(state.meta.updated)}`, false))
+    .catch(e => { console.error(e); setStatus("Database failed to load", true); });
+  setInterval(() => !status.classList.contains("loading") && setStatus(`Updated ${ago(state.meta.updated)}`, false), 60000);
+  addEventListener("hashchange", route);
+  addEventListener("resize", moveMark);
+  route();
+  playIntro();
+}
+
+// ------------------------------------------------------------------ opening sequence
+// Once per visit. A quiet dark screen with one "Enter" button (browsers only allow sound after
+// a click). Then "Ali Hamandi presents" and "PULSE" are typed letter by letter with keyboard
+// sounds, the last two days of reading draw themselves as one copper line, the hour's views
+// count up, and the screen closes into the maroon card where that number lives.
+
+
 // Typing sound: real recordings of a mechanical keyboard (Cherry MX Red switches, CC0,
 // "Keyboard clicking typing Cherry Red Mechanical" by handygaber on freesound.org).
 // Each key plays a random press, never the same one twice in a row, slightly varied in
