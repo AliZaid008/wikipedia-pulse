@@ -69,7 +69,8 @@ def update(pages, names):
     """pages: DataFrame of lang, title to check; names: lang, title, en_title.
     Returns the set of adult (lang, title) pairs among everything we know."""
     cache = read_json("adult.json", {})
-    if cache.get("_version") != VERSION:
+    changed = cache.get("_version") != VERSION
+    if changed:
         # the rules only ever get narrower, so pages cleared before stay cleared
         cache = {t: v for t, v in cache.items() if v is False}
         cache["_version"] = VERSION
@@ -85,7 +86,7 @@ def update(pages, names):
             continue
         for t in chunk:
             cache[t] = any(CATEGORY.search(c) and not NOT_ADULT.search(c) for c in found.get(t, []))
-    if todo:
+    if todo or changed:
         write_json("adult.json", cache)
         log(f"adult: checked {len(todo)} English titles, {sum(cache.get(t, False) for t in todo)} adult")
     bad_en = {t for t, bad in cache.items() if bad is True}
