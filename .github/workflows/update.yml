@@ -38,7 +38,7 @@ jobs:
       - name: Run the pipeline
         run: python -m pipeline.run
         env:
-          PULSE_HOURLY_MAX: "12"
+          PULSE_HOURLY_MAX: "24"
 
       # DuckDB in the browser loads its Parquet reader as an extension. We keep DuckDB's own
       # signed copy next to the data, so the site does not depend on another server.
