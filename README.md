@@ -53,6 +53,12 @@ Some decisions worth explaining:
   their phones 40 to 80 percent of the time. Pages caught that way in two different hours are removed from every table,
   the past year included. A few crawler targets that slip past that rule are listed by hand, with the
   reason, in `pipeline/exclude.txt`.
+- **Adult pages are left out.** Porn performers, porn sites and sex-act articles are real traffic but not
+  what this site is about. A page is dropped when its English article sits in a category for adult
+  performers, porn sites, studios or sex acts (`pipeline/adult.py`), plus a short hand-kept list for what
+  categories miss (`pipeline/adult.txt`). That list includes two Arabic pages, "Dog (genus)" and
+  "Horse (genus)": "جنس" means both "genus" and "sex", and since September 2026 they get 10 to 15
+  times their usual readers, mostly after midnight, from people searching for the other meaning.
 - **The forecast is tested, not just shown.** The model is trained without the last 28 days, then
   predicts them, and its error is compared with "same as yesterday" and "same day last week". The site
   shows the result whichever way it goes.
@@ -95,5 +101,7 @@ Pageview data: [Wikimedia Foundation](https://dumps.wikimedia.org/other/pageview
 public domain (CC0). This is an independent project and is not run by the Wikimedia Foundation.
 Built with [DuckDB](https://duckdb.org) (MIT), [D3](https://d3js.org) (ISC) and
 [Readex Pro](https://fonts.google.com/specimen/Readex+Pro) (OFL). Licences are in `site/vendor/`.
+Intro keyboard sounds: "Keyboard clicking typing Cherry Red Mechanical" by handygaber,
+[freesound.org/s/499773](https://freesound.org/s/499773/) (CC0).
 
 By [Ali Zaid Hamandi](https://alizaid008.github.io/Ali_portfolio/).

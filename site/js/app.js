@@ -9,80 +9,42 @@ const nav = document.getElementById("nav");
 const status = document.getElementById("status");
 let current = null, cleanup = [];
 
-// ------------------------------------------------------------------ start
-async function boot() {
-  try {
-    const [meta, pulse] = await Promise.all([
-      fetch("data/meta.json", { cache: "no-cache" }).then(r => r.json()),
-      fetch("data/pulse.json", { cache: "no-cache" }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-    ]);
-    state.meta = meta;
-    state.pulse = pulse;
-  } catch {
-    main.replaceChildren(h("div", { class: "empty" }, h("h1", {}, "The data is not here yet"),
-      h("p", { class: "lede" }, "The pipeline has not published its first run. It runs every hour; check back soon.")));
-    setStatus("No data yet", true);
-    return;
-  }
-  setStatus("Loading the database", true);
-  db.start(state.meta).then(() => setStatus(`Updated ${ago(state.meta.updated)}`, false))
-    .catch(e => { console.error(e); setStatus("Database failed to load", true); });
-  setInterval(() => !status.classList.contains("loading") && setStatus(`Updated ${ago(state.meta.updated)}`, false), 60000);
-  addEventListener("hashchange", route);
-  addEventListener("resize", moveMark);
-  route();
-  playIntro();
-}
-
-// ------------------------------------------------------------------ opening sequence
-// Once per visit. A quiet dark screen with one "Enter" button (browsers only allow sound after
-// a click). Then "Ali Hamandi presents" and "PULSE" are typed letter by letter with keyboard
-// sounds, the last two days of reading draw themselves as one orange line, the hour's views
-// count up, and the screen closes into the orange card where that number lives.
-
-// Keyboard sounds, made in the browser (no audio files): a short burst of filtered noise for
-// the click and a soft low thump for the key bottoming out, slightly different every time.
+// Typing sound: real recordings of a mechanical keyboard (Cherry MX Red switches, CC0,
+// "Keyboard clicking typing Cherry Red Mechanical" by handygaber on freesound.org).
+// Each key plays a random press, never the same one twice in a row, slightly varied in
+// pitch and level, then the key's release a moment later.
 const keys = {
-  ctx: null, out: null,
-  start() {
+  ctx: null, files: null, down: [], up: [], last: -1,
+  preload() {
+    const get = n => fetch(`sound/${n}.wav`).then(r => r.arrayBuffer()).catch(() => null);
+    this.files = this.files || Promise.all([
+      Promise.all(Array.from({ length: 10 }, (_, i) => get(`down-${i + 1}`))),
+      Promise.all(Array.from({ length: 4 }, (_, i) => get(`up-${i + 1}`)))]);
+  },
+  async start() {
     try {
-      if (!this.ctx) {
-        const ac = this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-        // everything goes through a gentle low-pass and a little room, so no key sounds sharp
-        const tone = ac.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 2400; tone.Q.value = .5;
-        const room = ac.createConvolver(), len = Math.ceil(ac.sampleRate * .7);
-        const ir = ac.createBuffer(2, len, ac.sampleRate);
-        for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4); }
-        room.buffer = ir;
-        const dry = ac.createGain(), wet = ac.createGain(); dry.gain.value = .9; wet.gain.value = .16;
-        tone.connect(dry).connect(ac.destination); tone.connect(room).connect(wet).connect(ac.destination);
-        this.out = tone;
-      }
+      this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)();
       this.ctx.resume();
+      this.preload();
+      const [d, u] = await this.files;
+      const decode = list => Promise.all(list.filter(Boolean).map(b => this.ctx.decodeAudioData(b.slice(0)).catch(() => null)));
+      this.down = (await decode(d)).filter(Boolean); this.up = (await decode(u)).filter(Boolean);
     } catch { this.ctx = null; }
   },
-  // A soft "thock": a rounded body tone plus a short, muffled tap, both faded in over a
-  // couple of milliseconds. Slightly different every time, like real fingers.
+  play(buf, at, rate, level) {
+    const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
+    src.buffer = buf; src.playbackRate.value = rate; g.gain.value = level;
+    src.connect(g).connect(this.ctx.destination); src.start(at);
+  },
   press(heavy = false) {
     const ac = this.ctx;
-    if (!ac) return;
-    const t = ac.currentTime + .005, vary = .9 + Math.random() * .2;
-    const body = ac.createOscillator(), bg = ac.createGain();
-    body.type = "sine";
-    body.frequency.setValueAtTime((heavy ? 150 : 210) * vary, t);
-    body.frequency.exponentialRampToValueAtTime(heavy ? 85 : 120, t + .07);
-    bg.gain.setValueAtTime(0, t);
-    bg.gain.linearRampToValueAtTime((heavy ? .3 : .2) * vary, t + .003);
-    bg.gain.exponentialRampToValueAtTime(.0001, t + (heavy ? .14 : .09));
-    body.connect(bg).connect(this.out); body.start(t); body.stop(t + .16);
-
-    const len = Math.ceil(ac.sampleRate * .03), buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 6);
-    const tap = ac.createBufferSource(); tap.buffer = buf;
-    const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = (heavy ? 900 : 1300) * vary;
-    const tg = ac.createGain();
-    tg.gain.setValueAtTime(0, t); tg.gain.linearRampToValueAtTime((heavy ? .55 : .4) * vary, t + .002);
-    tap.connect(lp).connect(tg).connect(this.out); tap.start(t);
+    if (!ac || !this.down.length) return;
+    let i = Math.floor(Math.random() * this.down.length);
+    if (i === this.last) i = (i + 1) % this.down.length;
+    this.last = i;
+    const t = ac.currentTime, rate = (heavy ? .9 : 1) * (.97 + Math.random() * .06);
+    this.play(this.down[i], t, rate, (heavy ? 1.15 : .85) * (.85 + Math.random() * .3));
+    if (this.up.length) this.play(this.up[Math.floor(Math.random() * this.up.length)], t + (heavy ? .11 : .07) + Math.random() * .03, rate, .55);
   },
 };
 
@@ -91,6 +53,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 function playIntro() {
   if (!state.pulse || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   try { if (sessionStorage.getItem("pulse-intro")) return; sessionStorage.setItem("pulse-intro", "1"); } catch { return; }
+  keys.preload();                                       // fetch the key sounds while the gate is up
   const d3 = window.d3, p = state.pulse;
   const langs = Object.keys(p.lines);
   const totals = p.hours.map((_, j) => langs.reduce((a, l) => a + (p.lines[l][j] || 0), 0));
