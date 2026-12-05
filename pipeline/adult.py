@@ -15,10 +15,16 @@ from .common import LANGS, get, log, read_json, write_json
 LIST = os.path.join(os.path.dirname(os.path.abspath(__file__)), "adult.txt")
 BATCH = 50
 CATEGORY = re.compile(
-    r"pornograph|onlyfans|adult (film|video|models?|actors|actresses|entertainment)|"
-    r"erotic (film )?actresses|avn award|xbiz award|japanese av idols|webcam models|camgirls",
+    r"pornograph|adult (film|video|entertainment|actors|actresses)|erotic (film )?actresses|"
+    r"avn award|xbiz award|japanese av idols|webcam models|camgirls",
     re.I)
-
+# categories that mention pornography without the page being porn: crimes and court cases,
+# activists and critics, and films, books or shows about the industry
+NOT_ADULT = re.compile(
+    r"child pornography|convict|offen[cs]e|crime|criminal|abuse|trial|scandal|anti-pornograph|"
+    r"activist|critic|feminis|law|films? about|novels?|books?|fiction|songs?|television|documentar",
+    re.I)
+VERSION = 2          # raise when the rules change, so every title is checked again
 
 def listed():
     out = set()
@@ -54,7 +60,7 @@ def _categories(titles):
 
 def known():
     """Every adult (lang, title) found so far, without new lookups."""
-    flagged = {t for t, bad in read_json("adult.json", {}).items() if bad}
+    flagged = {t for t, bad in read_json("adult.json", {}).items() if bad is True}
     return listed(), flagged
 
 
@@ -62,6 +68,8 @@ def update(pages, names):
     """pages: DataFrame of lang, title to check; names: lang, title, en_title.
     Returns the set of adult (lang, title) pairs among everything we know."""
     cache = read_json("adult.json", {})
+    if cache.get("_version") != VERSION:
+        cache = {"_version": VERSION}
     m = pages.drop_duplicates().merge(names, on=["lang", "title"], how="left")
     m.loc[m["lang"] == "en", "en_title"] = m.loc[m["lang"] == "en", "title"]
     todo = sorted({t for t in m["en_title"].dropna() if t not in cache})
@@ -73,11 +81,11 @@ def update(pages, names):
             log(f"adult: {exc}")
             continue
         for t in chunk:
-            cache[t] = any(CATEGORY.search(c) for c in found.get(t, []))
+            cache[t] = any(CATEGORY.search(c) and not NOT_ADULT.search(c) for c in found.get(t, []))
     if todo:
         write_json("adult.json", cache)
         log(f"adult: checked {len(todo)} English titles, {sum(cache.get(t, False) for t in todo)} adult")
-    bad_en = {t for t, bad in cache.items() if bad}
+    bad_en = {t for t, bad in cache.items() if bad is True}
     hand = listed()
     allnames = names[["lang", "title", "en_title"]]
     by_en = {(l, t) for l, t, e in zip(allnames["lang"], allnames["title"], allnames["en_title"]) if e in bad_en}
