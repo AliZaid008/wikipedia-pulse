@@ -27,14 +27,24 @@ NOT_ADULT = re.compile(
     re.I)
 VERSION = 3          # raise when the rules change, so flagged titles are checked again
 
-def listed():
-    out = set()
+def _lines():
     with open(LIST, encoding="utf-8") as f:
         for line in f:
             if line.strip() and not line.startswith("#"):
-                lang, title = line.rstrip("\n").split("\t", 1)
-                for code in (LANGS if lang.strip() == "*" else [lang.strip()]):
-                    out.add((code, title.strip()))
+                yield line.rstrip("\n").split("\t", 1)
+
+
+def kept():
+    """English articles that stay even when a category matches (lines starting with +)."""
+    return {t.strip() for lang, t in _lines() if lang.strip() == "+"}
+
+
+def listed():
+    out = set()
+    for lang, title in _lines():
+        if lang.strip() != "+":
+            for code in (LANGS if lang.strip() == "*" else [lang.strip()]):
+                out.add((code, title.strip()))
     return out
 
 
@@ -61,7 +71,7 @@ def _categories(titles):
 
 def known():
     """Every adult (lang, title) found so far, without new lookups."""
-    flagged = {t for t, bad in read_json("adult.json", {}).items() if bad is True}
+    flagged = {t for t, bad in read_json("adult.json", {}).items() if bad is True} - kept()
     return listed(), flagged
 
 
@@ -89,7 +99,7 @@ def update(pages, names):
     if todo or changed:
         write_json("adult.json", cache)
         log(f"adult: checked {len(todo)} English titles, {sum(cache.get(t, False) for t in todo)} adult")
-    bad_en = {t for t, bad in cache.items() if bad is True}
+    bad_en = {t for t, bad in cache.items() if bad is True} - kept()
     hand = listed()
     allnames = names[["lang", "title", "en_title"]]
     by_en = {(l, t) for l, t, e in zip(allnames["lang"], allnames["title"], allnames["en_title"]) if e in bad_en}

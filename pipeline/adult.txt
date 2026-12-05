@@ -62,3 +62,18 @@ ar	أنجيلا_وايت
 *	Riley_Reid
 *	Eva_Elfie
 ja	三上悠亜
+
+# Kept even though a category matches: known mainly for something else.
+# These lines start with "+" and name the English article.
++	Bomis
++	Chyna
++	War_Machine_(mixed_martial_artist)
++	Scott_Schwartz
++	Alexandre_Frota
++	Thammy_Miranda
++	Gretchen_(singer)
++	Catherine_Ringer
++	Amy_Fisher
++	Farrah_Abraham
++	Sibel_Kekilli
++	Chloe_Cherry
