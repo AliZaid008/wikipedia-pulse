@@ -72,7 +72,10 @@ def main():
 
     # adult pages (porn performers, creators, sites) are dropped like bot pages
     if len(d):
-        found = step("adult", adult.update, pd.concat([recent, hour_titles]), names)
+        # every page in the stored year, not only recent ones; answers are cached, so after
+        # the first run only new titles are looked up
+        whole = daily.load()[["lang", "title"]].drop_duplicates()
+        found = step("adult", adult.update, pd.concat([whole, hour_titles]), names)
         if found and not found <= known_bots:
             known_bots = known_bots | found
             step("bots", bots.clean_daily, known_bots)
