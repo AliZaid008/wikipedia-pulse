@@ -121,6 +121,18 @@ export const now = {
       barEls.forEach(x => x.set());
     }));
 
+    // ---- live ticker: what is climbing in every language
+    const items = risers.length ? langs.flatMap(l => (p.risers[l] || []).map(r => ({ lang: l, ...r })))
+      .filter(r => r.ratio >= 1.15).sort((a, b) => b.ratio - a.ratio) : [];
+    if (items.length >= 4) {
+      const one = r => h("button", { type: "button", onclick: () => openPage(r.lang, r.title), title: englishOf(r.lang, { en_title: r.en }) || "" },
+        chip(r.lang), h("b", { class: "num" }, times(r.ratio)), h("span", { dir: "auto" }, show(r.title)));
+      const track = h("div", { class: "track", style: { "--dur": Math.max(30, items.length * 4.5) + "s" } }, items.map(one), items.map(r => {
+        const b = one(r); b.setAttribute("aria-hidden", "true"); b.tabIndex = -1; return b; }));
+      main.append(h("section", { class: "card section ticker", style: { padding: "10px 0" }, "aria-label": "Climbing right now" },
+        h("span", { class: "live" }, h("i"), "Climbing now"), h("div", { class: "track-wrap" }, track)));
+    }
+
     // ---- seismogram
     const seis = h("div", { class: "seismo" });
     main.append(h("section", { class: "card section" },

@@ -70,7 +70,8 @@ export function seismogram(el, pulse, { onPick, animate = true } = {}) {
       const path = row.append("path").attr("class", "trace").style("stroke", color(lang))
         .attr("d", d3.line().x(p => x(p[0])).y(p => y(p[1])).curve(d3.curveMonotoneX)(pts));
       const last = pts.at(-1);
-      if (last) row.append("circle").attr("cx", x(last[0])).attr("cy", y(last[1])).attr("r", 3.2).style("fill", color(lang));
+      if (last) row.append("circle").attr("class", "live-dot").attr("cx", x(last[0])).attr("cy", y(last[1])).attr("r", 3.2).style("fill", color(lang))
+        .style("animation-delay", `${i * .25}s`);
       row.append("text").attr("class", "chan-name").attr("x", 0).attr("y", y0 - (narrow || lang === "en" ? 12 : 20)).text(narrow ? lang.toUpperCase() : langName(lang, "native"));
       if (!narrow && lang !== "en") row.append("text").attr("class", "chan-sub").attr("x", 0).attr("y", y0 - 4).text(langName(lang));
 

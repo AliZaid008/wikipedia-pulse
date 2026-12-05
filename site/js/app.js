@@ -1,5 +1,5 @@
 import * as db from "./db.js";
-import { ago, chip, color, day, fmt, h, isoDay, key, langName, show, state, wikiUrl } from "./util.js";
+import { LANG_ORDER, ago, chip, color, countUp, day, fmt, full, h, isoDay, key, langName, show, state, wikiUrl } from "./util.js";
 import { timeChart } from "./charts.js";
 import * as views from "./views.js";
 
@@ -31,7 +31,170 @@ async function boot() {
   addEventListener("hashchange", route);
   addEventListener("resize", moveMark);
   route();
+  playIntro();
 }
+
+// ------------------------------------------------------------------ opening sequence
+// Once per visit. A quiet dark screen with one "Enter" button (browsers only allow sound after
+// a click). Then "Ali Hamandi presents" and "PULSE" are typed letter by letter with keyboard
+// sounds, the last two days of reading draw themselves as one orange line, the hour's views
+// count up, and the screen closes into the orange card where that number lives.
+
+// Keyboard sounds, made in the browser (no audio files): a short burst of filtered noise for
+// the click and a soft low thump for the key bottoming out, slightly different every time.
+const keys = {
+  ctx: null,
+  start() {
+    try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); this.ctx.resume(); } catch { this.ctx = null; }
+  },
+  press(heavy = false) {
+    const ac = this.ctx;
+    if (!ac) return;
+    const t = ac.currentTime, len = heavy ? .09 : .05;
+    const buf = ac.createBuffer(1, Math.ceil(ac.sampleRate * len), ac.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, heavy ? 3 : 5);
+    const noise = ac.createBufferSource(); noise.buffer = buf;
+    const band = ac.createBiquadFilter(); band.type = "bandpass";
+    band.frequency.value = (heavy ? 1500 : 2600) + Math.random() * 900; band.Q.value = .9;
+    const gain = ac.createGain(); gain.gain.value = (heavy ? .5 : .32) * (.8 + Math.random() * .4);
+    noise.connect(band).connect(gain).connect(ac.destination);
+    noise.start(t);
+    const thump = ac.createOscillator(), tg = ac.createGain();
+    thump.frequency.setValueAtTime(heavy ? 120 : 170 + Math.random() * 40, t);
+    thump.frequency.exponentialRampToValueAtTime(60, t + .06);
+    tg.gain.setValueAtTime(heavy ? .22 : .1, t); tg.gain.exponentialRampToValueAtTime(.0001, t + .08);
+    thump.connect(tg).connect(ac.destination);
+    thump.start(t); thump.stop(t + .09);
+  },
+};
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function playIntro() {
+  if (!state.pulse || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  try { if (sessionStorage.getItem("pulse-intro")) return; sessionStorage.setItem("pulse-intro", "1"); } catch { return; }
+  const d3 = window.d3, p = state.pulse;
+  const langs = Object.keys(p.lines);
+  const totals = p.hours.map((_, j) => langs.reduce((a, l) => a + (p.lines[l][j] || 0), 0));
+  const x = d3.scaleLinear().domain([0, totals.length - 1]).range([0, 1000]);
+  const y = d3.scaleLinear().domain(d3.extent(totals)).range([92, 8]);
+  const pathD = d3.line().x((v, i) => x(i)).y(y).curve(d3.curveMonotoneX)(totals);
+
+  const presents = h("div", { class: "presents" }), word = h("div", { class: "word", "aria-label": "Pulse" }), caret = h("span", { class: "caret" });
+  const tagline = h("div", { class: "tagline" }, "what the world reads, ", h("i", {}, "hour by hour"));
+  const n = h("div", { class: "n" }, "0"), names = h("div", { class: "langs" });
+  const enter = h("button", { class: "enter", type: "button" }, h("span", { class: "ring" }), "Enter");
+  const film = h("div", { class: "intro-film gate", role: "dialog", "aria-label": "Introduction" },
+    h("div", { class: "grain" }), h("div", { class: "bars-top" }), h("div", { class: "bars-bottom" }),
+    h("div", { html: `<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${pathD}"/></svg>` }),
+    h("div", { class: "title-card" }, h("div", { class: "line1" }, presents, caret), word, tagline),
+    h("div", { class: "center" }, n, h("div", { class: "what" }, "pages read in the last hour, across eight Wikipedias"), names),
+    h("div", { class: "gate-ui" }, h("div", { class: "gate-name" }, "Ali Hamandi"), enter, h("div", { class: "gate-hint" }, "Sound on for the full experience")),
+    h("button", { class: "skip", type: "button" }, "Skip intro"));
+  document.body.append(film);
+  document.documentElement.style.overflow = "hidden";
+  requestAnimationFrame(() => film.classList.add("ready"));
+  enter.focus({ preventScroll: true });
+
+  const path = film.querySelector("path");
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = `${len}`;
+  path.style.strokeDashoffset = `${len}`;
+  let done = false, timer = null;
+
+  // type text into el, one letter at a time, with a key sound for each
+  async function type(el, text, base, big = false) {
+    for (const ch of text) {
+      if (done) return;
+      if (big) {
+        const letter = h("span", { class: "letter" }, ch);
+        el.append(letter);
+        requestAnimationFrame(() => letter.classList.add("in"));
+      } else el.append(ch);
+      if (ch !== " ") keys.press(big); else keys.press(true);
+      await sleep(base * (0.65 + Math.random() * 0.7) + (ch === " " ? 60 : 0));
+    }
+  }
+
+  async function run() {
+    keys.start();
+    film.classList.remove("gate");
+    film.classList.add("playing");
+    await sleep(700);                                   // letterbox settles
+    film.classList.add("t1");
+    await type(presents, "Ali Hamandi presents", 72);
+    await sleep(520);
+    caret.classList.add("down");
+    film.classList.add("t2");
+    await type(word, "PULSE", 190, true);
+    await sleep(380);
+    film.classList.add("t3");
+    await sleep(1500);
+    if (done) return;
+    film.querySelector(".title-card").classList.add("away");
+    path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 2000, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
+    await sleep(400);
+    if (done) return;
+    film.classList.add("show-n");
+    countUp(n, totals.at(-1), full, 1600);
+    await sleep(900);
+    film.classList.add("show-langs");
+    const list = LANG_ORDER.map(l => langName(l, "native"));
+    let i = 0;
+    timer = setInterval(() => { names.textContent = list[i++ % list.length]; }, 150);
+    await sleep(1500);
+    finish();
+  }
+
+  function finish() {
+    if (done) return;
+    done = true;
+    clearInterval(timer);
+    n.textContent = full(totals.at(-1));
+    film.classList.add("open", "leaving");
+    const hero = document.querySelector("main .hero");
+    const r = hero?.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      if (r && r.bottom > 0 && r.top < innerHeight) {
+        film.style.clipPath = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 22px)`;
+        film.style.background = "#f2602b";
+      }
+      film.style.opacity = "0";
+    });
+    setTimeout(() => { film.remove(); document.documentElement.style.overflow = ""; }, 1300);
+  }
+
+  film.style.clipPath = "inset(0px 0px 0px 0px round 0px)";
+  enter.addEventListener("click", e => { e.stopPropagation(); run(); }, { once: true });
+  film.querySelector(".skip").addEventListener("click", e => { e.stopPropagation(); finish(); });
+  addEventListener("keydown", function onKey(e) {
+    if (done) return removeEventListener("keydown", onKey);
+    if (e.key === "Escape") { finish(); removeEventListener("keydown", onKey); }
+  });
+}
+
+// ------------------------------------------------------------------ cards rise into view
+let revealer = null;
+function revealOnScroll() {
+  revealer?.disconnect();
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  revealer = new IntersectionObserver(entries => entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); revealer.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -8% 0px" });
+  main.querySelectorAll(":scope > .card, :scope > .panel, :scope > section, :scope > .grid, :scope > .cols > *, :scope > .two").forEach(el => {
+    if (el.getBoundingClientRect().top > innerHeight * .92) { el.classList.add("reveal"); revealer.observe(el); }
+  });
+}
+
+// ------------------------------------------------------------------ light that follows the cursor on orange cards
+addEventListener("pointermove", e => {
+  const card = e.target.closest?.(".hero");
+  if (!card) return;
+  const r = card.getBoundingClientRect();
+  card.style.setProperty("--mx", e.clientX - r.left + "px");
+  card.style.setProperty("--my", e.clientY - r.top + "px");
+}, { passive: true });
 
 function setStatus(text, loading) {
   status.classList.toggle("loading", loading);
@@ -64,6 +227,7 @@ async function route() {
     views[name].render(ctx);
     current = { name, arg };
     markNav(name);
+    requestAnimationFrame(revealOnScroll);
     document.title = `${views[name].title} | Pulse`;
   };
   closeDrawer(true);
