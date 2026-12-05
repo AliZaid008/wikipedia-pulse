@@ -68,6 +68,20 @@ const keys = {
     src.buffer = buf; src.playbackRate.value = rate; g.gain.value = level;
     src.connect(g).connect(this.ctx.destination); src.start(at);
   },
+  // Ticks for the number counting up: soft key releases, played where the count's ease-out
+  // curve passes evenly spaced steps, so they start quick and slow down as the number
+  // settles, then one deeper press when it lands.
+  count(ms) {
+    const ac = this.ctx;
+    if (!ac || !this.up.length) return;
+    const start = ac.currentTime + .03, steps = 26;
+    for (let i = 1; i < steps; i++) {
+      const at = start + ms / 1000 * (1 - Math.cbrt(1 - i / steps));
+      this.play(this.up[i % this.up.length], at, 1.25 + i * .012, .32 * (1 - i / steps * .5));
+    }
+    const end = start + ms / 1000;
+    this.play(this.down[0], end, .82, .9);
+  },
   press(heavy = false) {
     const ac = this.ctx;
     if (!ac || !this.down.length) return;
@@ -106,7 +120,7 @@ function playIntro() {
     h("div", { class: "title-card" }, h("div", { class: "line1" }, presents, caret), word, tagline),
     h("div", { class: "center" }, n, h("div", { class: "what" }, "pages read in the last hour, across eight Wikipedias"), names),
     h("div", { class: "gate-ui" }, h("div", { class: "gate-name" }, "Ali Hamandi"),
-      h("div", { class: "gate-sub" }, "A live data project"), enter, h("div", { class: "gate-hint" }, "Sound on for the full experience")),
+      h("div", { class: "gate-sub" }, "A live data project"), enter),
     h("button", { class: "skip", type: "button" }, "Skip intro"));
   document.body.append(film);
   document.documentElement.style.overflow = "hidden";
@@ -158,6 +172,7 @@ function playIntro() {
     if (done) return;
     film.classList.add("show-n");
     countUp(n, totals.at(-1), full, 1600);
+    keys.count(1600);
     await sleep(900);
     film.classList.add("show-langs");
     const list = LANG_ORDER.map(l => langName(l, "native"));
