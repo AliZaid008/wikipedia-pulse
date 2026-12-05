@@ -11,7 +11,7 @@ import os
 
 import pandas as pd
 
-from .common import DATA, log, read_json, save, write_json
+from .common import DATA, LANGS, log, read_json, save, write_json
 
 MIN_HOURS = 2
 
@@ -26,7 +26,8 @@ def excluded():
         for line in f:
             if line.strip() and not line.startswith("#"):
                 lang, title = line.rstrip("\n").split("\t", 1)
-                out.add((lang.strip(), title.strip()))
+                for code in (LANGS if lang.strip() == "*" else [lang.strip()]):
+                    out.add((code, title.strip()))
     return out
 
 

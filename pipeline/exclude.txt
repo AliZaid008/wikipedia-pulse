@@ -1,8 +1,9 @@
 # Pages removed by hand: automated traffic that the mobile-share rule does not catch.
-# One page per line: language, a tab, the title. Write the reason above each entry.
+# One page per line: language (or * for every language), a tab, the title.
+# Write the reason above each entry.
 
-# 75 million "human" views a year with no matching news or search interest; the same
-# pattern shows up in Arabic. A known crawler target.
-en	.xxx
-ar	.xxx
+# 75 million "human" views a year on English Wikipedia with no matching news or search
+# interest, and the same pattern on the French, Spanish, Portuguese, German and Arabic
+# Wikipedias. A known crawler target.
+*	.xxx
 ar	Xxxx_(توضيح)
