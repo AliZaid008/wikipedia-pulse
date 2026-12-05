@@ -85,16 +85,10 @@ function playIntro() {
   const tagline = h("div", { class: "tagline" }, "what the world reads, ", h("i", {}, "hour by hour"));
   const n = h("div", { class: "n" }, "0"), names = h("div", { class: "langs" });
   const enter = h("button", { class: "enter", type: "button" }, h("span", { class: "ring" }), "Enter");
-  // faint real page titles from every language drift behind everything
-  const words = LANG_ORDER.flatMap(l => (p.risers[l] || []).map(r => show(r.title))).slice(0, 30);
-  const drift = h("div", { class: "drift", "aria-hidden": "true" }, words.map((w, i) => {
-    const size = 14 + ((i * 7) % 5) * 7, dur = 38 + (i % 6) * 9;
-    return h("span", { style: { left: ((i * 37) % 100) - 10 + "%", top: ((i * 53) % 96) + "%", fontSize: size + "px",
-      opacity: (.03 + ((i * 3) % 5) * .011).toFixed(3), animationDuration: dur + "s", animationDelay: -(i * 3.1) + "s",
-      "--dx": (i % 2 ? 1 : -1) * (60 + (i % 4) * 30) + "px", "--dy": (i % 3 - 1) * 40 + "px" } }, w);
-  }));
   const film = h("div", { class: "intro-film gate", role: "dialog", "aria-label": "Introduction" },
-    h("div", { class: "glow" }), drift, h("div", { class: "grain" }), h("div", { class: "vignette" }),
+    h("div", { class: "stage" }), h("div", { class: "light" }),
+    h("div", { class: "horizon", html: `<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="base" pathLength="1000" d="${pathD}"/><path class="runner" pathLength="1000" d="${pathD}"/></svg>` }),
+    h("div", { class: "grain" }), h("div", { class: "vignette" }),
     h("div", { class: "bars-top" }), h("div", { class: "bars-bottom" }),
     h("div", { html: `<svg class="trace" viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="${pathD}"/></svg>` }),
     h("div", { class: "title-card" }, h("div", { class: "line1" }, presents, caret), word, tagline),
@@ -192,7 +186,7 @@ function playIntro() {
     requestAnimationFrame(() => {
       if (visible) {
         film.style.clipPath = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 22px)`;
-        film.style.backgroundColor = "#f2602b";
+        film.style.backgroundColor = "#4a1f16";
       }
       film.style.opacity = "0";
     });
