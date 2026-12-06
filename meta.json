@@ -1,0 +1,109 @@
+{
+ "updated": "2026-12-06T13:56:59Z",
+ "langs": {
+  "en": {
+   "en": "English",
+   "native": "English"
+  },
+  "ar": {
+   "en": "Arabic",
+   "native": "العربية"
+  },
+  "es": {
+   "en": "Spanish",
+   "native": "Español"
+  },
+  "fr": {
+   "en": "French",
+   "native": "Français"
+  },
+  "de": {
+   "en": "German",
+   "native": "Deutsch"
+  },
+  "ru": {
+   "en": "Russian",
+   "native": "Русский"
+  },
+  "ja": {
+   "en": "Japanese",
+   "native": "日本語"
+  },
+  "pt": {
+   "en": "Portuguese",
+   "native": "Português"
+  }
+ },
+ "latest_day": "2026-12-05",
+ "first_day": "2025-12-04",
+ "latest_hour": "2026-12-06 10:00:00",
+ "files": [
+  "daily/2025-12.parquet",
+  "daily/2026-01.parquet",
+  "daily/2026-02.parquet",
+  "daily/2026-03.parquet",
+  "daily/2026-04.parquet",
+  "daily/2026-05.parquet",
+  "daily/2026-06.parquet",
+  "daily/2026-07.parquet",
+  "daily/2026-08.parquet",
+  "daily/2026-09.parquet",
+  "daily/2026-10.parquet",
+  "daily/2026-11.parquet",
+  "daily/2026-12.parquet",
+  "forecast.parquet",
+  "hourly.parquet",
+  "rising.parquet",
+  "series.parquet",
+  "spikes.parquet",
+  "stories.parquet",
+  "titles.parquet"
+ ],
+ "sizes_mb": 22.1,
+ "model": {
+  "model": 46.17,
+  "naive": 49.94,
+  "seasonal_naive": 60.22,
+  "by_horizon": {
+   "1": {
+    "model": 28.58,
+    "naive": 29.07,
+    "seasonal_naive": 59.38
+   },
+   "2": {
+    "model": 39.24,
+    "naive": 43.01,
+    "seasonal_naive": 59.83
+   },
+   "3": {
+    "model": 45.44,
+    "naive": 50.2,
+    "seasonal_naive": 60.18
+   },
+   "4": {
+    "model": 49.49,
+    "naive": 54.87,
+    "seasonal_naive": 60.42
+   },
+   "5": {
+    "model": 52.59,
+    "naive": 57.88,
+    "seasonal_naive": 60.62
+   },
+   "6": {
+    "model": 55.13,
+    "naive": 59.25,
+    "seasonal_naive": 60.68
+   },
+   "7": {
+    "model": 57.82,
+    "naive": 60.7,
+    "seasonal_naive": 60.7
+   }
+  },
+  "pages": 320,
+  "test_days": 28,
+  "trained_until": "2026-11-06"
+ },
+ "forecast_day": "2026-12-05"
+}
