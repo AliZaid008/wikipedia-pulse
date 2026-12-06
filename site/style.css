@@ -671,3 +671,6 @@ html[data-theme="dark"] { --accent: #ec7a44; --accent-2: #f29a68; --accent-soft:
 
 /* the main area takes focus after a page change so screen readers announce it; no ring needed */
 #view:focus, #view:focus-visible { outline: none; }
+
+/* the tagline types itself in: keep its line reserved so the title does not move */
+.intro-film .tagline { min-height: 1.45em; transition: opacity .35s var(--ease), transform .5s var(--ease); }

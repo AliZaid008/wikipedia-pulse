@@ -108,7 +108,8 @@ function playIntro() {
   const pathD = d3.line().x((v, i) => x(i)).y(y).curve(d3.curveMonotoneX)(totals);
 
   const presents = h("div", { class: "presents" }), word = h("div", { class: "word", "aria-label": "Pulse" }), caret = h("span", { class: "caret" });
-  const tagline = h("div", { class: "tagline" }, "what the world reads, ", h("i", {}, "hour by hour"));
+  const tagA = h("span"), tagB = h("i");
+  const tagline = h("div", { class: "tagline" }, tagA, tagB);   // typed in after the title
   const n = h("div", { class: "n" }, "0"), names = h("div", { class: "langs" });
   const enter = h("button", { class: "enter", type: "button" }, h("span", { class: "ring" }), "Enter");
   const film = h("div", { class: "intro-film gate", role: "dialog", "aria-label": "Introduction" },
@@ -164,7 +165,10 @@ function playIntro() {
     await type(word, "PULSE", 190, true);
     await sleep(380);
     film.classList.add("t3");
-    await sleep(1500);
+    await sleep(250);
+    await type(tagA, "what the world reads, ", 42);
+    await type(tagB, "hour by hour", 52);
+    await sleep(800);
     if (done) return;
     film.querySelector(".title-card").classList.add("away");
     path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 2000, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" });
