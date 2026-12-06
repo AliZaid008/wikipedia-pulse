@@ -674,3 +674,6 @@ html[data-theme="dark"] { --accent: #ec7a44; --accent-2: #f29a68; --accent-soft:
 
 /* the tagline types itself in: keep its line reserved so the title does not move */
 .intro-film .tagline { min-height: 1.45em; transition: opacity .35s var(--ease), transform .5s var(--ease); }
+
+/* handoff: the dark backdrop fades as the screen closes into the card, so it lands as maroon, not black */
+.intro-film.leaving .stage, .intro-film.leaving .light, .intro-film.leaving .vignette, .intro-film.leaving .grain { opacity: 0; transition: opacity .8s cubic-bezier(.65, 0, .25, 1); }
