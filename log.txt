@@ -1,0 +1,976 @@
+---
+2026-12-04 17:15:48 namespaces en: 36 prefixes, main page Main_Page
+2026-12-04 17:15:48 namespaces ar: 62 prefixes, main page الصفحة_الرئيسة
+2026-12-04 17:15:48 namespaces es: 59 prefixes, main page Wikipedia:Portada
+2026-12-04 17:15:48 namespaces fr: 65 prefixes, main page Wikipédia:Accueil_principal
+2026-12-04 17:15:49 namespaces de: 59 prefixes, main page Wikipedia:Hauptseite
+2026-12-04 17:15:49 namespaces ru: 71 prefixes, main page Заглавная_страница
+2026-12-04 17:15:49 namespaces ja: 65 prefixes, main page メインページ
+2026-12-04 17:15:49 namespaces pt: 74 prefixes, main page Wikipédia:Página_principal
+2026-12-04 17:15:49 [namespaces] ok in 1s
+2026-12-04 17:15:49 daily: fetching 2920 language-days
+2026-12-04 17:15:52   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/15
+2026-12-04 17:15:52   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/16
+2026-12-04 17:15:52   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/17
+2026-12-04 17:15:52   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/18
+2026-12-04 17:15:52   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/19
+2026-12-04 17:15:52   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/20
+2026-12-04 17:15:53   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/15
+2026-12-04 17:15:53   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/16
+2026-12-04 17:15:53   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/17
+2026-12-04 17:15:53   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/18
+2026-12-04 17:15:53   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/19
+2026-12-04 17:15:53   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/20
+2026-12-04 17:15:55   retry in 4s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/15
+2026-12-04 17:15:55   retry in 4s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/16
+2026-12-04 17:15:55   retry in 4s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/17
+2026-12-04 17:15:55   retry in 4s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/18
+2026-12-04 17:15:55   retry in 4s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/20
+2026-12-04 17:15:55   retry in 4s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/19
+2026-12-04 17:15:59   retry in 1s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/21
+2026-12-04 17:16:00   retry in 2s: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/21
+2026-12-04 17:16:02 [daily] FAILED
+Traceback (most recent call last):
+  File "/home/runner/work/wikipedia-pulse/wikipedia-pulse/pipeline/run.py", line 21, in step
+    out = fn(*args)
+          ^^^^^^^^^
+  File "/home/runner/work/wikipedia-pulse/wikipedia-pulse/pipeline/daily.py", line 50, in update
+    for got in pool.map(lambda j: _fetch_day(*j), jobs):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 619, in result_iterator
+    yield _result_or_cancel(fs.pop())
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 317, in _result_or_cancel
+    return fut.result(timeout)
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/runner/work/wikipedia-pulse/wikipedia-pulse/pipeline/daily.py", line 50, in <lambda>
+    for got in pool.map(lambda j: _fetch_day(*j), jobs):
+                                  ^^^^^^^^^^^^^^
+  File "/home/runner/work/wikipedia-pulse/wikipedia-pulse/pipeline/daily.py", line 19, in _fetch_day
+    r = get(url)
+        ^^^^^^^^
+  File "/home/runner/work/wikipedia-pulse/wikipedia-pulse/pipeline/common.py", line 54, in get
+    raise requests.HTTPError(f"{r.status_code} for {url}")
+requests.exceptions.HTTPError: 429 for https://wikimedia.org/api/rest_v1/metrics/pageviews/top/en.wikipedia/all-access/2026/03/15
+
+2026-12-04 17:16:15 hourly: 2026-12-04 13:00 (52 MB raw)
+2026-12-04 17:16:26 hourly: 2026-12-04 12:00 (50 MB raw)
+2026-12-04 17:16:36 hourly: 2026-12-04 11:00 (49 MB raw)
+2026-12-04 17:16:47 hourly: 2026-12-04 10:00 (49 MB raw)
+2026-12-04 17:16:57 hourly: 2026-12-04 09:00 (48 MB raw)
+2026-12-04 17:17:07 hourly: 2026-12-04 08:00 (46 MB raw)
+2026-12-04 17:17:16 hourly: 2026-12-04 07:00 (43 MB raw)
+2026-12-04 17:17:24 hourly: 2026-12-04 06:00 (40 MB raw)
+2026-12-04 17:17:32 hourly: 2026-12-04 05:00 (39 MB raw)
+2026-12-04 17:17:41 hourly: 2026-12-04 04:00 (40 MB raw)
+2026-12-04 17:17:49 hourly: 2026-12-04 03:00 (40 MB raw)
+2026-12-04 17:17:58 hourly: 2026-12-04 02:00 (40 MB raw)
+2026-12-04 17:17:58 [hourly] ok in 116s
+2026-12-04 17:17:58 [rising] ok in 0s
+---
+2026-12-04 17:26:19 [namespaces] ok in 0s
+2026-12-04 17:26:19 daily: 2920 language-days to fetch
+2026-12-04 17:40:08 daily: +2844483 rows, 22 not published yet, 0 failed (retried next run)
+2026-12-04 17:40:08 [daily] ok in 829s
+2026-12-04 17:40:18 hourly: 2026-12-04 01:00 (42 MB raw)
+2026-12-04 17:40:28 hourly: 2026-12-04 00:00 (44 MB raw)
+2026-12-04 17:40:39 hourly: 2026-12-03 23:00 (48 MB raw)
+2026-12-04 17:40:50 hourly: 2026-12-03 22:00 (51 MB raw)
+2026-12-04 17:41:01 hourly: 2026-12-03 21:00 (52 MB raw)
+2026-12-04 17:41:13 hourly: 2026-12-03 20:00 (52 MB raw)
+2026-12-04 17:41:24 hourly: 2026-12-03 19:00 (52 MB raw)
+2026-12-04 17:41:36 hourly: 2026-12-03 18:00 (52 MB raw)
+2026-12-04 17:41:47 hourly: 2026-12-03 17:00 (52 MB raw)
+2026-12-04 17:41:59 hourly: 2026-12-03 16:00 (53 MB raw)
+2026-12-04 17:42:11 hourly: 2026-12-03 15:00 (54 MB raw)
+2026-12-04 17:42:22 hourly: 2026-12-03 14:00 (53 MB raw)
+2026-12-04 17:42:22 [hourly] ok in 134s
+2026-12-04 17:44:06 titles: looked up 21983, 17340 have an English page
+2026-12-04 17:44:06 [titles] ok in 103s
+2026-12-04 17:44:10 [spikes] ok in 4s
+2026-12-04 17:44:10 spikes: 13609 spikes, 438 stories in 2+ languages
+2026-12-04 17:44:10 [rising] ok in 0s
+2026-12-04 17:44:10 [pulse] ok in 0s
+2026-12-04 17:44:10 series: fetching 320 pages
+2026-12-04 17:45:16 [series] ok in 66s
+2026-12-04 17:45:24 forecast test (sMAPE %): model 46.8, naive 50.0, seasonal naive 61.3
+2026-12-04 17:45:59 [forecast] ok in 43s
+---
+2026-12-04 17:47:01 [namespaces] ok in 0s
+2026-12-04 17:47:02 daily: 22 language-days to fetch
+2026-12-04 17:47:04 daily: +16766 rows, 5 not published yet, 0 failed (retried next run)
+2026-12-04 17:47:04 [daily] ok in 3s
+2026-12-04 17:47:17 hourly: 2026-12-03 13:00 (51 MB raw)
+2026-12-04 17:47:28 hourly: 2026-12-03 12:00 (49 MB raw)
+2026-12-04 17:47:38 hourly: 2026-12-03 11:00 (47 MB raw)
+2026-12-04 17:47:49 hourly: 2026-12-03 10:00 (46 MB raw)
+2026-12-04 17:47:59 hourly: 2026-12-03 09:00 (45 MB raw)
+2026-12-04 17:48:08 hourly: 2026-12-03 08:00 (44 MB raw)
+2026-12-04 17:48:17 hourly: 2026-12-03 07:00 (41 MB raw)
+2026-12-04 17:48:26 hourly: 2026-12-03 06:00 (39 MB raw)
+2026-12-04 17:48:35 hourly: 2026-12-03 05:00 (38 MB raw)
+2026-12-04 17:48:43 hourly: 2026-12-03 04:00 (38 MB raw)
+2026-12-04 17:48:51 hourly: 2026-12-03 03:00 (38 MB raw)
+2026-12-04 17:48:59 hourly: 2026-12-03 02:00 (38 MB raw)
+2026-12-04 17:48:59 [hourly] ok in 115s
+2026-12-04 17:49:09 titles: looked up 3647, 2840 have an English page
+2026-12-04 17:49:09 [titles] ok in 10s
+2026-12-04 17:49:13 [spikes] ok in 4s
+2026-12-04 17:49:13 spikes: 14119 spikes, 461 stories in 2+ languages
+2026-12-04 17:49:14 [rising] ok in 0s
+2026-12-04 17:49:14 [pulse] ok in 0s
+---
+2026-12-04 17:54:40 [namespaces] ok in 0s
+2026-12-04 17:54:40 daily: 5 language-days to fetch
+2026-12-04 17:54:41 daily: +2955 rows, 2 not published yet, 0 failed (retried next run)
+2026-12-04 17:54:41 [daily] ok in 1s
+2026-12-04 17:54:49 hourly: 2026-12-03 01:00 (39 MB raw)
+2026-12-04 17:54:58 hourly: 2026-12-03 00:00 (42 MB raw)
+2026-12-04 17:55:08 hourly: 2026-12-02 23:00 (46 MB raw)
+2026-12-04 17:55:19 hourly: 2026-12-02 22:00 (50 MB raw)
+2026-12-04 17:55:30 hourly: 2026-12-02 21:00 (52 MB raw)
+2026-12-04 17:55:41 hourly: 2026-12-02 20:00 (53 MB raw)
+2026-12-04 17:55:53 hourly: 2026-12-02 19:00 (54 MB raw)
+2026-12-04 17:56:04 hourly: 2026-12-02 18:00 (53 MB raw)
+2026-12-04 17:56:16 hourly: 2026-12-02 17:00 (54 MB raw)
+2026-12-04 17:56:16 [hourly] ok in 95s
+2026-12-04 17:56:21 titles: looked up 2712, 2082 have an English page
+2026-12-04 17:56:21 [titles] ok in 5s
+2026-12-04 17:56:24 [spikes] ok in 4s
+2026-12-04 17:56:24 spikes: 14209 spikes, 477 stories in 2+ languages
+2026-12-04 17:56:24 [rising] ok in 0s
+2026-12-04 17:56:24 [pulse] ok in 0s
+---
+2026-12-04 18:00:17 [namespaces] ok in 0s
+2026-12-04 18:00:17 daily: 2 language-days to fetch
+2026-12-04 18:00:17 daily: +1977 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-04 18:00:17 [daily] ok in 1s
+2026-12-04 18:00:18 hourly: nothing new
+2026-12-04 18:00:18 [hourly] ok in 1s
+2026-12-04 18:00:18 [bots] ok in 0s
+2026-12-04 18:00:18 [titles] ok in 0s
+2026-12-04 18:00:22 [spikes] ok in 3s
+2026-12-04 18:00:22 spikes: 14268 spikes, 479 stories in 2+ languages
+2026-12-04 18:00:22 [rising] ok in 0s
+2026-12-04 18:00:22 [pulse] ok in 0s
+---
+2026-12-05 00:08:53 [namespaces] ok in 0s
+2026-12-05 00:08:53 daily: 8 language-days to fetch
+2026-12-05 00:08:54 daily: +0 rows, 8 not published yet, 0 failed (retried next run)
+2026-12-05 00:08:54 [daily] ok in 0s
+2026-12-05 00:09:05 hourly: 2026-12-04 20:00 (52 MB raw)
+2026-12-05 00:09:17 hourly: 2026-12-04 19:00 (52 MB raw)
+2026-12-05 00:09:28 hourly: 2026-12-04 18:00 (54 MB raw)
+2026-12-05 00:09:40 hourly: 2026-12-04 17:00 (55 MB raw)
+2026-12-05 00:09:52 hourly: 2026-12-04 16:00 (55 MB raw)
+2026-12-05 00:10:04 hourly: 2026-12-04 15:00 (55 MB raw)
+2026-12-05 00:10:16 hourly: 2026-12-04 14:00 (54 MB raw)
+2026-12-05 00:10:16 [hourly] ok in 83s
+2026-12-05 00:10:21 bots: removed 2409 daily rows of 19 automated pages
+2026-12-05 00:10:21 [bots] ok in 5s
+2026-12-05 00:10:25 titles: looked up 1939, 1429 have an English page
+2026-12-05 00:10:25 [titles] ok in 3s
+2026-12-05 00:10:29 [spikes] ok in 5s
+2026-12-05 00:10:30 spikes: 14268 spikes, 485 stories in 2+ languages
+2026-12-05 00:10:30 [rising] ok in 0s
+2026-12-05 00:10:30 [pulse] ok in 0s
+---
+2026-12-05 08:22:09 [namespaces] ok in 0s
+2026-12-05 08:22:09 daily: 8 language-days to fetch
+2026-12-05 08:22:09 daily: +7849 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-05 08:22:09 [daily] ok in 1s
+2026-12-05 08:22:18 hourly: 2026-12-05 05:00 (37 MB raw)
+2026-12-05 08:22:26 hourly: 2026-12-05 04:00 (38 MB raw)
+2026-12-05 08:22:34 hourly: 2026-12-05 03:00 (37 MB raw)
+2026-12-05 08:22:42 hourly: 2026-12-05 02:00 (38 MB raw)
+2026-12-05 08:22:51 hourly: 2026-12-05 01:00 (40 MB raw)
+2026-12-05 08:23:00 hourly: 2026-12-05 00:00 (42 MB raw)
+2026-12-05 08:23:10 hourly: 2026-12-04 23:00 (47 MB raw)
+2026-12-05 08:23:20 hourly: 2026-12-04 22:00 (50 MB raw)
+2026-12-05 08:23:31 hourly: 2026-12-04 21:00 (51 MB raw)
+2026-12-05 08:23:32 [hourly] ok in 83s
+2026-12-05 08:23:36 bots: removed 381 daily rows of 22 automated pages
+2026-12-05 08:23:36 [bots] ok in 5s
+2026-12-05 08:23:42 titles: looked up 2937, 2288 have an English page
+2026-12-05 08:23:42 [titles] ok in 5s
+2026-12-05 08:23:46 [spikes] ok in 4s
+2026-12-05 08:23:46 spikes: 14268 spikes, 503 stories in 2+ languages
+2026-12-05 08:23:47 [rising] ok in 0s
+2026-12-05 08:23:47 [pulse] ok in 0s
+2026-12-05 08:23:47 series: fetching 320 pages
+2026-12-05 08:25:01 [series] ok in 74s
+2026-12-05 08:25:07 forecast test (sMAPE %): model 47.4, naive 50.5, seasonal naive 61.2
+2026-12-05 08:25:41 [forecast] ok in 40s
+---
+2026-12-05 11:32:24 [namespaces] ok in 0s
+2026-12-05 11:32:24 daily: up to date
+2026-12-05 11:32:24 [daily] ok in 0s
+2026-12-05 11:32:34 hourly: 2026-12-05 08:00 (42 MB raw)
+2026-12-05 11:32:43 hourly: 2026-12-05 07:00 (39 MB raw)
+2026-12-05 11:32:51 hourly: 2026-12-05 06:00 (38 MB raw)
+2026-12-05 11:32:52 [hourly] ok in 28s
+2026-12-05 11:32:59 bots: removed 927 daily rows of 25 automated pages
+2026-12-05 11:32:59 [bots] ok in 7s
+2026-12-05 11:33:01 titles: looked up 939, 729 have an English page
+2026-12-05 11:33:01 [titles] ok in 2s
+2026-12-05 11:33:08 [spikes] ok in 6s
+2026-12-05 11:33:08 spikes: 14264 spikes, 504 stories in 2+ languages
+2026-12-05 11:33:08 [rising] ok in 0s
+2026-12-05 11:33:08 [pulse] ok in 0s
+---
+2026-12-05 11:34:51 [namespaces] ok in 0s
+2026-12-05 11:34:51 daily: up to date
+2026-12-05 11:34:51 [daily] ok in 0s
+2026-12-05 11:34:52 hourly: nothing new
+2026-12-05 11:34:53 [hourly] ok in 1s
+2026-12-05 11:34:58 bots: removed 536 daily rows of 31 automated pages
+2026-12-05 11:34:58 [bots] ok in 5s
+2026-12-05 11:34:58 [titles] ok in 0s
+2026-12-05 11:35:03 [spikes] ok in 4s
+2026-12-05 11:35:03 spikes: 14264 spikes, 504 stories in 2+ languages
+2026-12-05 11:35:03 [rising] ok in 0s
+2026-12-05 11:35:03 [pulse] ok in 0s
+---
+2026-12-05 16:06:02 [namespaces] ok in 0s
+2026-12-05 16:06:02 daily: up to date
+2026-12-05 16:06:02 [daily] ok in 0s
+2026-12-05 16:06:15 hourly: 2026-12-05 12:00 (48 MB raw)
+2026-12-05 16:06:25 hourly: 2026-12-05 11:00 (47 MB raw)
+2026-12-05 16:06:35 hourly: 2026-12-05 10:00 (45 MB raw)
+2026-12-05 16:06:45 hourly: 2026-12-05 09:00 (44 MB raw)
+2026-12-05 16:06:46 [hourly] ok in 43s
+2026-12-05 16:06:52 bots: removed 274 daily rows of 35 automated pages
+2026-12-05 16:06:52 [bots] ok in 7s
+2026-12-05 16:06:56 titles: looked up 1128, 837 have an English page
+2026-12-05 16:06:56 [titles] ok in 3s
+2026-12-05 16:07:02 [spikes] ok in 6s
+2026-12-05 16:07:02 spikes: 14264 spikes, 505 stories in 2+ languages
+2026-12-05 16:07:03 [rising] ok in 0s
+2026-12-05 16:07:03 [pulse] ok in 0s
+---
+2026-12-05 16:22:27 [namespaces] ok in 0s
+2026-12-05 16:22:28 daily: up to date
+2026-12-05 16:22:28 [daily] ok in 0s
+2026-12-05 16:22:39 hourly: 2026-12-05 13:00 (50 MB raw)
+2026-12-05 16:22:40 [hourly] ok in 12s
+2026-12-05 16:22:45 [bots] ok in 5s
+2026-12-05 16:22:47 titles: looked up 281, 210 have an English page
+2026-12-05 16:22:47 [titles] ok in 2s
+2026-12-05 16:22:54 [spikes] ok in 6s
+2026-12-05 16:22:54 spikes: 14264 spikes, 505 stories in 2+ languages
+2026-12-05 16:22:54 [rising] ok in 0s
+2026-12-05 16:22:54 [pulse] ok in 0s
+---
+2026-12-05 16:26:53 [namespaces] ok in 0s
+2026-12-05 16:26:53 daily: up to date
+2026-12-05 16:26:53 [daily] ok in 0s
+2026-12-05 16:26:54 hourly: nothing new
+2026-12-05 16:26:54 [hourly] ok in 1s
+2026-12-05 16:26:58 [bots] ok in 4s
+2026-12-05 16:26:58 [titles] ok in 0s
+2026-12-05 16:27:03 [spikes] ok in 5s
+2026-12-05 16:27:03 spikes: 14264 spikes, 505 stories in 2+ languages
+2026-12-05 16:27:03 [rising] ok in 0s
+2026-12-05 16:27:03 [pulse] ok in 0s
+---
+2026-12-05 16:31:22 [namespaces] ok in 0s
+2026-12-05 16:31:22 daily: up to date
+2026-12-05 16:31:22 [daily] ok in 0s
+2026-12-05 16:31:23 hourly: nothing new
+2026-12-05 16:31:23 [hourly] ok in 1s
+2026-12-05 16:31:26 [bots] ok in 3s
+2026-12-05 16:31:26 [titles] ok in 0s
+2026-12-05 16:31:31 [spikes] ok in 4s
+2026-12-05 16:31:31 spikes: 14264 spikes, 505 stories in 2+ languages
+2026-12-05 16:31:31 [rising] ok in 0s
+2026-12-05 16:31:31 [pulse] ok in 0s
+---
+2026-12-05 16:57:09 [namespaces] ok in 0s
+2026-12-05 16:57:10 daily: up to date
+2026-12-05 16:57:10 [daily] ok in 0s
+2026-12-05 16:57:11 hourly: nothing new
+2026-12-05 16:57:11 [hourly] ok in 1s
+2026-12-05 16:57:18 bots: removed 16809 daily rows of 212 automated pages
+2026-12-05 16:57:18 [bots] ok in 7s
+2026-12-05 16:57:20 titles: looked up 42, 35 have an English page
+2026-12-05 16:57:20 [titles] ok in 1s
+2026-12-05 17:01:08 adult: checked 20557 English titles, 146 adult
+2026-12-05 17:01:08 [adult] ok in 229s
+2026-12-05 17:01:15 bots: removed 14742 daily rows of 523 automated pages
+2026-12-05 17:01:15 [bots] ok in 7s
+2026-12-05 17:01:23 [spikes] ok in 7s
+2026-12-05 17:01:23 spikes: 14261 spikes, 505 stories in 2+ languages
+2026-12-05 17:01:23 [rising] ok in 0s
+2026-12-05 17:01:23 [pulse] ok in 0s
+---
+2026-12-05 17:05:19 [namespaces] ok in 0s
+2026-12-05 17:05:19 daily: up to date
+2026-12-05 17:05:19 [daily] ok in 0s
+2026-12-05 17:05:20 hourly: nothing new
+2026-12-05 17:05:21 [hourly] ok in 1s
+2026-12-05 17:05:26 [bots] ok in 5s
+2026-12-05 17:05:27 titles: looked up 18, 12 have an English page
+2026-12-05 17:05:27 [titles] ok in 1s
+2026-12-05 17:09:13 adult: checked 20282 English titles, 1 adult
+2026-12-05 17:09:13 [adult] ok in 225s
+2026-12-05 17:09:18 bots: removed 24 daily rows of 525 automated pages
+2026-12-05 17:09:18 [bots] ok in 5s
+2026-12-05 17:09:25 [spikes] ok in 6s
+2026-12-05 17:09:25 spikes: 14260 spikes, 505 stories in 2+ languages
+2026-12-05 17:09:25 [rising] ok in 0s
+2026-12-05 17:09:25 [pulse] ok in 0s
+---
+2026-12-05 17:13:05 [namespaces] ok in 0s
+2026-12-05 17:13:05 daily: up to date
+2026-12-05 17:13:05 [daily] ok in 0s
+2026-12-05 17:13:18 hourly: 2026-12-05 14:00 (52 MB raw)
+2026-12-05 17:13:18 [hourly] ok in 13s
+2026-12-05 17:13:26 bots: removed 390 daily rows of 214 automated pages
+2026-12-05 17:13:26 [bots] ok in 7s
+2026-12-05 17:13:27 titles: looked up 299, 241 have an English page
+2026-12-05 17:13:27 [titles] ok in 1s
+2026-12-05 17:13:29 adult: checked 263 English titles, 37 adult
+2026-12-05 17:13:29 [adult] ok in 2s
+2026-12-05 17:13:36 bots: removed 7272 daily rows of 297 automated pages
+2026-12-05 17:13:36 [bots] ok in 7s
+2026-12-05 17:13:43 [spikes] ok in 6s
+2026-12-05 17:13:43 spikes: 14261 spikes, 505 stories in 2+ languages
+2026-12-05 17:13:43 [rising] ok in 0s
+2026-12-05 17:13:43 [pulse] ok in 0s
+---
+2026-12-05 17:20:08 [namespaces] ok in 0s
+2026-12-05 17:20:09 daily: up to date
+2026-12-05 17:20:09 [daily] ok in 0s
+2026-12-05 17:20:09 hourly: nothing new
+2026-12-05 17:20:10 [hourly] ok in 1s
+2026-12-05 17:20:15 [bots] ok in 5s
+2026-12-05 17:20:16 [titles] ok in 0s
+2026-12-05 17:27:27 adult: checked 40247 English titles, 154 adult
+2026-12-05 17:27:27 [adult] ok in 431s
+2026-12-05 17:27:34 bots: removed 6275 daily rows of 549 automated pages
+2026-12-05 17:27:34 [bots] ok in 7s
+2026-12-05 17:27:41 [spikes] ok in 6s
+2026-12-05 17:27:41 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:27:42 [rising] ok in 0s
+2026-12-05 17:27:42 [pulse] ok in 0s
+---
+2026-12-05 17:29:08 [namespaces] ok in 0s
+2026-12-05 17:29:08 daily: up to date
+2026-12-05 17:29:08 [daily] ok in 0s
+2026-12-05 17:29:09 hourly: nothing new
+2026-12-05 17:29:09 [hourly] ok in 1s
+2026-12-05 17:29:13 [bots] ok in 4s
+2026-12-05 17:29:14 [titles] ok in 0s
+2026-12-05 17:29:14 [adult] ok in 0s
+2026-12-05 17:29:19 [spikes] ok in 5s
+2026-12-05 17:29:19 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:29:19 [rising] ok in 0s
+2026-12-05 17:29:19 [pulse] ok in 0s
+---
+2026-12-05 17:30:05 [namespaces] ok in 0s
+2026-12-05 17:30:06 daily: up to date
+2026-12-05 17:30:06 [daily] ok in 0s
+2026-12-05 17:30:07 hourly: nothing new
+2026-12-05 17:30:07 [hourly] ok in 1s
+2026-12-05 17:30:12 bots: removed 492 daily rows of 1812 automated pages
+2026-12-05 17:30:12 [bots] ok in 5s
+2026-12-05 17:30:13 [titles] ok in 0s
+2026-12-05 17:30:14 [adult] ok in 1s
+2026-12-05 17:30:19 [spikes] ok in 5s
+2026-12-05 17:30:19 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:30:19 [rising] ok in 0s
+2026-12-05 17:30:19 [pulse] ok in 0s
+---
+2026-12-05 17:33:05 [namespaces] ok in 0s
+2026-12-05 17:33:05 daily: up to date
+2026-12-05 17:33:05 [daily] ok in 0s
+2026-12-05 17:33:06 hourly: nothing new
+2026-12-05 17:33:06 [hourly] ok in 1s
+2026-12-05 17:33:09 [bots] ok in 3s
+2026-12-05 17:33:10 [titles] ok in 0s
+2026-12-05 17:33:11 [adult] ok in 1s
+2026-12-05 17:33:15 [spikes] ok in 4s
+2026-12-05 17:33:15 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:33:16 [rising] ok in 0s
+2026-12-05 17:33:16 [pulse] ok in 0s
+---
+2026-12-05 17:34:04 [namespaces] ok in 0s
+2026-12-05 17:34:04 daily: up to date
+2026-12-05 17:34:04 [daily] ok in 0s
+2026-12-05 17:34:05 hourly: nothing new
+2026-12-05 17:34:05 [hourly] ok in 1s
+2026-12-05 17:34:08 [bots] ok in 3s
+2026-12-05 17:34:09 [titles] ok in 0s
+2026-12-05 17:34:09 adult: checked 0 English titles, 0 adult
+2026-12-05 17:34:10 [adult] ok in 1s
+2026-12-05 17:34:13 [spikes] ok in 4s
+2026-12-05 17:34:13 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:34:14 [rising] ok in 0s
+2026-12-05 17:34:14 [pulse] ok in 0s
+---
+2026-12-05 17:35:44 [namespaces] ok in 0s
+2026-12-05 17:35:45 daily: up to date
+2026-12-05 17:35:45 [daily] ok in 0s
+2026-12-05 17:35:45 hourly: nothing new
+2026-12-05 17:35:46 [hourly] ok in 1s
+2026-12-05 17:35:53 bots: removed 366 daily rows of 212 automated pages
+2026-12-05 17:35:53 [bots] ok in 7s
+2026-12-05 17:35:54 [titles] ok in 0s
+2026-12-05 17:35:56 adult: checked 192 English titles, 147 adult
+2026-12-05 17:35:57 [adult] ok in 3s
+2026-12-05 17:36:04 bots: removed 11113 daily rows of 527 automated pages
+2026-12-05 17:36:04 [bots] ok in 7s
+2026-12-05 17:36:11 [spikes] ok in 6s
+2026-12-05 17:36:11 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:36:11 [rising] ok in 0s
+2026-12-05 17:36:11 [pulse] ok in 0s
+---
+2026-12-05 17:39:16 [namespaces] ok in 0s
+2026-12-05 17:39:17 daily: up to date
+2026-12-05 17:39:17 [daily] ok in 0s
+2026-12-05 17:39:17 hourly: nothing new
+2026-12-05 17:39:17 [hourly] ok in 1s
+2026-12-05 17:39:20 [bots] ok in 3s
+2026-12-05 17:39:21 [titles] ok in 0s
+2026-12-05 17:39:22 [adult] ok in 1s
+2026-12-05 17:39:25 [spikes] ok in 3s
+2026-12-05 17:39:25 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:39:25 [rising] ok in 0s
+2026-12-05 17:39:25 [pulse] ok in 0s
+---
+2026-12-05 17:45:49 [namespaces] ok in 0s
+2026-12-05 17:45:49 daily: up to date
+2026-12-05 17:45:49 [daily] ok in 0s
+2026-12-05 17:45:51 hourly: nothing new
+2026-12-05 17:45:51 [hourly] ok in 1s
+2026-12-05 17:45:56 [bots] ok in 5s
+2026-12-05 17:45:57 [titles] ok in 0s
+2026-12-05 17:45:58 [adult] ok in 1s
+2026-12-05 17:46:05 [spikes] ok in 6s
+2026-12-05 17:46:05 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 17:46:05 [rising] ok in 0s
+2026-12-05 17:46:05 [pulse] ok in 0s
+---
+2026-12-05 18:49:02 [namespaces] ok in 0s
+2026-12-05 18:49:03 daily: up to date
+2026-12-05 18:49:03 [daily] ok in 0s
+2026-12-05 18:49:17 hourly: 2026-12-05 15:00 (54 MB raw)
+2026-12-05 18:49:17 [hourly] ok in 14s
+2026-12-05 18:49:21 [bots] ok in 4s
+2026-12-05 18:49:24 titles: looked up 338, 275 have an English page
+2026-12-05 18:49:24 [titles] ok in 2s
+2026-12-05 18:49:26 adult: checked 195 English titles, 0 adult
+2026-12-05 18:49:27 [adult] ok in 3s
+2026-12-05 18:49:32 [spikes] ok in 5s
+2026-12-05 18:49:32 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 18:49:32 [rising] ok in 0s
+2026-12-05 18:49:32 [pulse] ok in 0s
+---
+2026-12-05 18:50:54 [namespaces] ok in 0s
+2026-12-05 18:50:54 daily: up to date
+2026-12-05 18:50:54 [daily] ok in 0s
+2026-12-05 18:50:55 hourly: nothing new
+2026-12-05 18:50:56 [hourly] ok in 1s
+2026-12-05 18:51:00 [bots] ok in 4s
+2026-12-05 18:51:00 [titles] ok in 0s
+2026-12-05 18:51:01 [adult] ok in 1s
+2026-12-05 18:51:06 [spikes] ok in 4s
+2026-12-05 18:51:06 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 18:51:06 [rising] ok in 0s
+2026-12-05 18:51:06 [pulse] ok in 0s
+---
+2026-12-05 19:03:54 [namespaces] ok in 0s
+2026-12-05 19:03:55 daily: up to date
+2026-12-05 19:03:55 [daily] ok in 0s
+2026-12-05 19:03:56 hourly: nothing new
+2026-12-05 19:03:56 [hourly] ok in 1s
+2026-12-05 19:04:00 [bots] ok in 4s
+2026-12-05 19:04:00 [titles] ok in 0s
+2026-12-05 19:04:01 [adult] ok in 1s
+2026-12-05 19:04:06 [spikes] ok in 4s
+2026-12-05 19:04:06 spikes: 14259 spikes, 506 stories in 2+ languages
+2026-12-05 19:04:06 [rising] ok in 0s
+2026-12-05 19:04:06 [pulse] ok in 0s
+---
+2026-12-05 20:12:10 [namespaces] ok in 0s
+2026-12-05 20:12:10 daily: up to date
+2026-12-05 20:12:10 [daily] ok in 0s
+2026-12-05 20:12:23 hourly: 2026-12-05 17:00 (56 MB raw)
+2026-12-05 20:12:35 hourly: 2026-12-05 16:00 (55 MB raw)
+2026-12-05 20:12:35 [hourly] ok in 24s
+2026-12-05 20:12:38 bots: removed 4 daily rows of 1330 automated pages
+2026-12-05 20:12:38 [bots] ok in 4s
+2026-12-05 20:12:40 titles: looked up 557, 448 have an English page
+2026-12-05 20:12:40 [titles] ok in 2s
+2026-12-05 20:12:43 adult: checked 312 English titles, 2 adult
+2026-12-05 20:12:43 [adult] ok in 2s
+2026-12-05 20:12:47 bots: removed 23 daily rows of 1334 automated pages
+2026-12-05 20:12:47 [bots] ok in 4s
+2026-12-05 20:12:52 [spikes] ok in 4s
+2026-12-05 20:12:52 spikes: 14259 spikes, 507 stories in 2+ languages
+2026-12-05 20:12:52 [rising] ok in 0s
+2026-12-05 20:12:52 [pulse] ok in 0s
+---
+2026-12-05 23:27:19 [namespaces] ok in 0s
+2026-12-05 23:27:20 daily: up to date
+2026-12-05 23:27:20 [daily] ok in 0s
+2026-12-05 23:27:34 hourly: 2026-12-05 20:00 (57 MB raw)
+2026-12-05 23:27:47 hourly: 2026-12-05 19:00 (57 MB raw)
+2026-12-05 23:27:59 hourly: 2026-12-05 18:00 (56 MB raw)
+2026-12-05 23:27:59 [hourly] ok in 39s
+2026-12-05 23:28:06 bots: removed 353 daily rows of 1348 automated pages
+2026-12-05 23:28:06 [bots] ok in 7s
+2026-12-05 23:28:10 titles: looked up 1037, 785 have an English page
+2026-12-05 23:28:10 [titles] ok in 4s
+2026-12-05 23:28:15 adult: checked 597 English titles, 0 adult
+2026-12-05 23:28:16 [adult] ok in 5s
+2026-12-05 23:28:23 [spikes] ok in 6s
+2026-12-05 23:28:23 spikes: 14259 spikes, 509 stories in 2+ languages
+2026-12-05 23:28:23 [rising] ok in 0s
+2026-12-05 23:28:23 [pulse] ok in 0s
+---
+2026-12-06 02:43:27 [namespaces] ok in 0s
+2026-12-06 02:43:28 daily: 8 language-days to fetch
+2026-12-06 02:43:28 daily: +0 rows, 8 not published yet, 0 failed (retried next run)
+2026-12-06 02:43:28 [daily] ok in 1s
+2026-12-06 02:43:42 hourly: 2026-12-05 23:00 (54 MB raw)
+2026-12-06 02:43:55 hourly: 2026-12-05 22:00 (55 MB raw)
+2026-12-06 02:44:08 hourly: 2026-12-05 21:00 (56 MB raw)
+2026-12-06 02:44:09 [hourly] ok in 41s
+2026-12-06 02:44:15 bots: removed 102 daily rows of 1349 automated pages
+2026-12-06 02:44:15 [bots] ok in 6s
+2026-12-06 02:44:19 titles: looked up 1202, 919 have an English page
+2026-12-06 02:44:19 [titles] ok in 3s
+2026-12-06 02:44:24 adult: checked 677 English titles, 0 adult
+2026-12-06 02:44:25 [adult] ok in 5s
+2026-12-06 02:44:31 [spikes] ok in 6s
+2026-12-06 02:44:31 spikes: 14259 spikes, 515 stories in 2+ languages
+2026-12-06 02:44:31 [rising] ok in 0s
+2026-12-06 02:44:31 [pulse] ok in 0s
+---
+2026-12-06 02:56:13 [namespaces] ok in 0s
+2026-12-06 02:56:13 daily: 8 language-days to fetch
+2026-12-06 02:56:13 daily: +1936 rows, 6 not published yet, 0 failed (retried next run)
+2026-12-06 02:56:13 [daily] ok in 0s
+2026-12-06 02:56:14 hourly: nothing new
+2026-12-06 02:56:14 [hourly] ok in 1s
+2026-12-06 02:56:18 bots: removed 48 daily rows of 1349 automated pages
+2026-12-06 02:56:18 [bots] ok in 4s
+2026-12-06 02:56:19 titles: looked up 1, 1 have an English page
+2026-12-06 02:56:19 [titles] ok in 0s
+2026-12-06 02:56:20 adult: checked 1 English titles, 0 adult
+2026-12-06 02:56:20 [adult] ok in 1s
+2026-12-06 02:56:25 [spikes] ok in 4s
+2026-12-06 02:56:25 spikes: 14079 spikes, 513 stories in 2+ languages
+2026-12-06 02:56:25 [rising] ok in 0s
+2026-12-06 02:56:25 [pulse] ok in 0s
+2026-12-06 02:56:25 series: fetching 320 pages
+2026-12-06 02:57:13 [series] ok in 48s
+2026-12-06 02:57:20 forecast test (sMAPE %): model 46.2, naive 49.9, seasonal naive 60.2
+2026-12-06 02:57:53 [forecast] ok in 40s
+---
+2026-12-06 04:16:04 [namespaces] ok in 0s
+2026-12-06 04:16:04 daily: 6 language-days to fetch
+2026-12-06 04:16:04 daily: +5919 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-06 04:16:04 [daily] ok in 0s
+2026-12-06 04:16:14 hourly: 2026-12-06 01:00 (44 MB raw)
+2026-12-06 04:16:24 hourly: 2026-12-06 00:00 (47 MB raw)
+2026-12-06 04:16:24 [hourly] ok in 20s
+2026-12-06 04:16:29 bots: removed 297 daily rows of 1351 automated pages
+2026-12-06 04:16:29 [bots] ok in 4s
+2026-12-06 04:16:31 titles: looked up 697, 533 have an English page
+2026-12-06 04:16:31 [titles] ok in 2s
+2026-12-06 04:16:33 adult: checked 420 English titles, 1 adult
+2026-12-06 04:16:34 [adult] ok in 2s
+2026-12-06 04:16:37 [bots] ok in 3s
+2026-12-06 04:16:41 [spikes] ok in 3s
+2026-12-06 04:16:41 spikes: 14259 spikes, 525 stories in 2+ languages
+2026-12-06 04:16:41 [rising] ok in 0s
+2026-12-06 04:16:41 [pulse] ok in 0s
+---
+2026-12-06 13:54:52 [namespaces] ok in 0s
+2026-12-06 13:54:52 daily: up to date
+2026-12-06 13:54:52 [daily] ok in 0s
+2026-12-06 13:55:04 hourly: 2026-12-06 10:00 (56 MB raw)
+2026-12-06 13:55:16 hourly: 2026-12-06 09:00 (55 MB raw)
+2026-12-06 13:55:27 hourly: 2026-12-06 08:00 (52 MB raw)
+2026-12-06 13:55:37 hourly: 2026-12-06 07:00 (46 MB raw)
+2026-12-06 13:55:47 hourly: 2026-12-06 06:00 (48 MB raw)
+2026-12-06 13:55:56 hourly: 2026-12-06 05:00 (46 MB raw)
+2026-12-06 13:56:05 hourly: 2026-12-06 04:00 (42 MB raw)
+2026-12-06 13:56:15 hourly: 2026-12-06 03:00 (42 MB raw)
+2026-12-06 13:56:24 hourly: 2026-12-06 02:00 (42 MB raw)
+2026-12-06 13:56:24 [hourly] ok in 92s
+2026-12-06 13:56:28 bots: removed 105 daily rows of 1356 automated pages
+2026-12-06 13:56:28 [bots] ok in 4s
+2026-12-06 13:56:32 titles: looked up 3329, 2515 have an English page
+2026-12-06 13:56:32 [titles] ok in 4s
+2026-12-06 13:56:49 adult: checked 2032 English titles, 6 adult
+2026-12-06 13:56:50 [adult] ok in 17s
+2026-12-06 13:56:54 bots: removed 45 daily rows of 1371 automated pages
+2026-12-06 13:56:54 [bots] ok in 4s
+2026-12-06 13:56:59 [spikes] ok in 4s
+2026-12-06 13:56:59 spikes: 14259 spikes, 530 stories in 2+ languages
+2026-12-06 13:56:59 [rising] ok in 0s
+2026-12-06 13:56:59 [pulse] ok in 0s
+---
+2026-12-06 22:02:44 [namespaces] ok in 0s
+2026-12-06 22:02:44 daily: up to date
+2026-12-06 22:02:44 [daily] ok in 0s
+2026-12-06 22:02:59 hourly: 2026-12-06 18:00 (59 MB raw)
+2026-12-06 22:03:13 hourly: 2026-12-06 17:00 (61 MB raw)
+2026-12-06 22:03:27 hourly: 2026-12-06 16:00 (61 MB raw)
+2026-12-06 22:03:40 hourly: 2026-12-06 15:00 (61 MB raw)
+2026-12-06 22:03:53 hourly: 2026-12-06 14:00 (62 MB raw)
+2026-12-06 22:04:07 hourly: 2026-12-06 13:00 (60 MB raw)
+2026-12-06 22:04:20 hourly: 2026-12-06 12:00 (60 MB raw)
+2026-12-06 22:04:33 hourly: 2026-12-06 11:00 (59 MB raw)
+2026-12-06 22:04:33 [hourly] ok in 109s
+2026-12-06 22:04:39 bots: removed 19 daily rows of 1413 automated pages
+2026-12-06 22:04:39 [bots] ok in 6s
+2026-12-06 22:04:45 titles: looked up 2523, 1899 have an English page
+2026-12-06 22:04:45 [titles] ok in 6s
+2026-12-06 22:04:54 adult: checked 1359 English titles, 0 adult
+2026-12-06 22:04:55 [adult] ok in 9s
+2026-12-06 22:05:01 [spikes] ok in 6s
+2026-12-06 22:05:01 spikes: 14259 spikes, 532 stories in 2+ languages
+2026-12-06 22:05:01 [rising] ok in 0s
+2026-12-06 22:05:01 [pulse] ok in 0s
+---
+2026-12-07 03:47:27 [namespaces] ok in 0s
+2026-12-07 03:47:27 daily: 8 language-days to fetch
+2026-12-07 03:47:27 daily: +7861 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-07 03:47:27 [daily] ok in 1s
+2026-12-07 03:47:39 hourly: 2026-12-07 00:00 (48 MB raw)
+2026-12-07 03:47:51 hourly: 2026-12-06 23:00 (52 MB raw)
+2026-12-07 03:48:03 hourly: 2026-12-06 22:00 (56 MB raw)
+2026-12-07 03:48:16 hourly: 2026-12-06 21:00 (58 MB raw)
+2026-12-07 03:48:29 hourly: 2026-12-06 20:00 (58 MB raw)
+2026-12-07 03:48:41 hourly: 2026-12-06 19:00 (59 MB raw)
+2026-12-07 03:48:42 [hourly] ok in 75s
+2026-12-07 03:48:47 bots: removed 106 daily rows of 1415 automated pages
+2026-12-07 03:48:47 [bots] ok in 5s
+2026-12-07 03:48:54 titles: looked up 1908, 1452 have an English page
+2026-12-07 03:48:54 [titles] ok in 6s
+2026-12-07 03:49:02 adult: checked 1083 English titles, 5 adult
+2026-12-07 03:49:03 [adult] ok in 8s
+2026-12-07 03:49:08 [bots] ok in 5s
+2026-12-07 03:49:15 [spikes] ok in 6s
+2026-12-07 03:49:15 spikes: 14253 spikes, 545 stories in 2+ languages
+2026-12-07 03:49:15 [rising] ok in 0s
+2026-12-07 03:49:15 [pulse] ok in 0s
+2026-12-07 03:49:15 series: fetching 320 pages
+2026-12-07 03:50:18 [series] ok in 62s
+2026-12-07 03:50:27 forecast test (sMAPE %): model 47.6, naive 51.4, seasonal naive 62.5
+2026-12-07 03:51:10 [forecast] ok in 52s
+---
+2026-12-07 16:08:56 [namespaces] ok in 0s
+2026-12-07 16:08:57 daily: up to date
+2026-12-07 16:08:57 [daily] ok in 0s
+2026-12-07 16:09:11 hourly: 2026-12-07 12:00 (59 MB raw)
+2026-12-07 16:09:22 hourly: 2026-12-07 11:00 (53 MB raw)
+2026-12-07 16:09:34 hourly: 2026-12-07 10:00 (55 MB raw)
+2026-12-07 16:09:45 hourly: 2026-12-07 09:00 (51 MB raw)
+2026-12-07 16:09:55 hourly: 2026-12-07 08:00 (48 MB raw)
+2026-12-07 16:10:05 hourly: 2026-12-07 07:00 (46 MB raw)
+2026-12-07 16:10:15 hourly: 2026-12-07 06:00 (44 MB raw)
+2026-12-07 16:10:24 hourly: 2026-12-07 05:00 (44 MB raw)
+2026-12-07 16:10:33 hourly: 2026-12-07 04:00 (44 MB raw)
+2026-12-07 16:10:43 hourly: 2026-12-07 03:00 (43 MB raw)
+2026-12-07 16:10:52 hourly: 2026-12-07 02:00 (44 MB raw)
+2026-12-07 16:11:02 hourly: 2026-12-07 01:00 (45 MB raw)
+2026-12-07 16:11:02 [hourly] ok in 125s
+2026-12-07 16:11:06 bots: removed 5 daily rows of 1468 automated pages
+2026-12-07 16:11:06 [bots] ok in 4s
+2026-12-07 16:11:14 titles: looked up 2487, 1928 have an English page
+2026-12-07 16:11:14 [titles] ok in 7s
+2026-12-07 16:11:23 adult: checked 1449 English titles, 1 adult
+2026-12-07 16:11:24 [adult] ok in 10s
+2026-12-07 16:11:28 bots: removed 4 daily rows of 1471 automated pages
+2026-12-07 16:11:28 [bots] ok in 4s
+2026-12-07 16:11:33 [spikes] ok in 5s
+2026-12-07 16:11:34 spikes: 14253 spikes, 547 stories in 2+ languages
+2026-12-07 16:11:34 [rising] ok in 0s
+2026-12-07 16:11:34 [pulse] ok in 0s
+---
+2026-12-08 05:24:38 [namespaces] ok in 0s
+2026-12-08 05:24:39 daily: 8 language-days to fetch
+2026-12-08 05:24:39 daily: +7842 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-08 05:24:39 [daily] ok in 1s
+2026-12-08 05:24:58 hourly: 2026-12-08 02:00 (42 MB raw)
+2026-12-08 05:25:16 hourly: 2026-12-08 01:00 (44 MB raw)
+2026-12-08 05:25:32 hourly: 2026-12-08 00:00 (47 MB raw)
+2026-12-08 05:25:50 hourly: 2026-12-07 23:00 (53 MB raw)
+2026-12-08 05:26:13 hourly: 2026-12-07 22:00 (57 MB raw)
+2026-12-08 05:26:35 hourly: 2026-12-07 21:00 (60 MB raw)
+2026-12-08 05:27:14 hourly: 2026-12-07 20:00 (61 MB raw)
+2026-12-08 05:27:29 hourly: 2026-12-07 19:00 (60 MB raw)
+2026-12-08 05:27:44 hourly: 2026-12-07 18:00 (61 MB raw)
+2026-12-08 05:28:05 hourly: 2026-12-07 17:00 (64 MB raw)
+2026-12-08 05:28:22 hourly: 2026-12-07 16:00 (63 MB raw)
+2026-12-08 05:28:39 hourly: 2026-12-07 15:00 (65 MB raw)
+2026-12-08 05:28:54 hourly: 2026-12-07 14:00 (62 MB raw)
+2026-12-08 05:29:10 hourly: 2026-12-07 13:00 (62 MB raw)
+2026-12-08 05:29:11 [hourly] ok in 272s
+2026-12-08 05:29:17 bots: removed 145 daily rows of 1484 automated pages
+2026-12-08 05:29:17 [bots] ok in 6s
+2026-12-08 05:29:22 titles: looked up 2964, 2176 have an English page
+2026-12-08 05:29:22 [titles] ok in 5s
+2026-12-08 05:29:29 adult: checked 1689 English titles, 3 adult
+2026-12-08 05:29:30 [adult] ok in 8s
+2026-12-08 05:29:36 bots: removed 10 daily rows of 1491 automated pages
+2026-12-08 05:29:36 [bots] ok in 6s
+2026-12-08 05:29:43 [spikes] ok in 6s
+2026-12-08 05:29:44 spikes: 14253 spikes, 566 stories in 2+ languages
+2026-12-08 05:29:44 [rising] ok in 0s
+2026-12-08 05:29:44 [pulse] ok in 0s
+2026-12-08 05:29:44 series: fetching 320 pages
+2026-12-08 05:31:02 [series] ok in 78s
+2026-12-08 05:31:10 forecast test (sMAPE %): model 46.0, naive 49.6, seasonal naive 61.1
+2026-12-08 05:31:49 [forecast] ok in 47s
+---
+2026-12-08 17:07:39 [namespaces] ok in 0s
+2026-12-08 17:07:39 daily: up to date
+2026-12-08 17:07:39 [daily] ok in 0s
+2026-12-08 17:07:53 hourly: 2026-12-08 13:00 (56 MB raw)
+2026-12-08 17:08:05 hourly: 2026-12-08 12:00 (54 MB raw)
+2026-12-08 17:08:16 hourly: 2026-12-08 11:00 (52 MB raw)
+2026-12-08 17:08:26 hourly: 2026-12-08 10:00 (49 MB raw)
+2026-12-08 17:08:37 hourly: 2026-12-08 09:00 (49 MB raw)
+2026-12-08 17:08:46 hourly: 2026-12-08 08:00 (48 MB raw)
+2026-12-08 17:08:57 hourly: 2026-12-08 07:00 (45 MB raw)
+2026-12-08 17:09:06 hourly: 2026-12-08 06:00 (43 MB raw)
+2026-12-08 17:09:15 hourly: 2026-12-08 05:00 (42 MB raw)
+2026-12-08 17:09:24 hourly: 2026-12-08 04:00 (43 MB raw)
+2026-12-08 17:09:33 hourly: 2026-12-08 03:00 (42 MB raw)
+2026-12-08 17:09:33 [hourly] ok in 114s
+2026-12-08 17:09:38 bots: removed 698 daily rows of 1527 automated pages
+2026-12-08 17:09:38 [bots] ok in 4s
+2026-12-08 17:09:45 titles: looked up 2418, 1823 have an English page
+2026-12-08 17:09:45 [titles] ok in 7s
+2026-12-08 17:09:54 adult: checked 1333 English titles, 2 adult
+2026-12-08 17:09:54 [adult] ok in 9s
+2026-12-08 17:09:57 bots: removed 1 daily rows of 1530 automated pages
+2026-12-08 17:09:57 [bots] ok in 3s
+2026-12-08 17:10:01 [spikes] ok in 3s
+2026-12-08 17:10:01 spikes: 14253 spikes, 568 stories in 2+ languages
+2026-12-08 17:10:01 [rising] ok in 0s
+2026-12-08 17:10:01 [pulse] ok in 0s
+---
+2026-12-09 02:54:42 [namespaces] ok in 0s
+2026-12-09 02:54:43 daily: 8 language-days to fetch
+2026-12-09 02:54:43 daily: +2919 rows, 5 not published yet, 0 failed (retried next run)
+2026-12-09 02:54:43 [daily] ok in 0s
+2026-12-09 02:54:56 hourly: 2026-12-08 23:00 (53 MB raw)
+2026-12-09 02:55:09 hourly: 2026-12-08 22:00 (58 MB raw)
+2026-12-09 02:55:22 hourly: 2026-12-08 21:00 (60 MB raw)
+2026-12-09 02:55:35 hourly: 2026-12-08 20:00 (57 MB raw)
+2026-12-09 02:55:48 hourly: 2026-12-08 19:00 (58 MB raw)
+2026-12-09 02:56:02 hourly: 2026-12-08 18:00 (59 MB raw)
+2026-12-09 02:56:16 hourly: 2026-12-08 17:00 (58 MB raw)
+2026-12-09 02:56:29 hourly: 2026-12-08 16:00 (59 MB raw)
+2026-12-09 02:56:43 hourly: 2026-12-08 15:00 (59 MB raw)
+2026-12-09 02:56:56 hourly: 2026-12-08 14:00 (58 MB raw)
+2026-12-09 02:56:56 [hourly] ok in 133s
+2026-12-09 02:57:01 bots: removed 114 daily rows of 1559 automated pages
+2026-12-09 02:57:01 [bots] ok in 5s
+2026-12-09 02:57:07 titles: looked up 2340, 1758 have an English page
+2026-12-09 02:57:07 [titles] ok in 6s
+2026-12-09 02:57:16 adult: checked 1169 English titles, 2 adult
+2026-12-09 02:57:17 [adult] ok in 9s
+2026-12-09 02:57:21 bots: removed 2 daily rows of 1563 automated pages
+2026-12-09 02:57:21 [bots] ok in 4s
+2026-12-09 02:57:26 [spikes] ok in 5s
+2026-12-09 02:57:26 spikes: 14118 spikes, 577 stories in 2+ languages
+2026-12-09 02:57:26 [rising] ok in 0s
+2026-12-09 02:57:26 [pulse] ok in 0s
+2026-12-09 02:57:26 series: fetching 320 pages
+2026-12-09 02:59:01 [series] ok in 94s
+2026-12-09 02:59:08 forecast test (sMAPE %): model 50.6, naive 54.3, seasonal naive 65.4
+2026-12-09 02:59:41 [forecast] ok in 40s
+---
+2026-12-09 17:18:21 [namespaces] ok in 0s
+2026-12-09 17:18:21 daily: 5 language-days to fetch
+2026-12-09 17:18:22 daily: +4930 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-09 17:18:22 [daily] ok in 1s
+2026-12-09 17:18:36 hourly: 2026-12-09 14:00 (58 MB raw)
+2026-12-09 17:18:48 hourly: 2026-12-09 13:00 (56 MB raw)
+2026-12-09 17:19:00 hourly: 2026-12-09 12:00 (54 MB raw)
+2026-12-09 17:19:12 hourly: 2026-12-09 11:00 (52 MB raw)
+2026-12-09 17:19:23 hourly: 2026-12-09 10:00 (50 MB raw)
+2026-12-09 17:19:34 hourly: 2026-12-09 09:00 (50 MB raw)
+2026-12-09 17:19:45 hourly: 2026-12-09 08:00 (49 MB raw)
+2026-12-09 17:19:55 hourly: 2026-12-09 07:00 (48 MB raw)
+2026-12-09 17:20:05 hourly: 2026-12-09 06:00 (46 MB raw)
+2026-12-09 17:20:16 hourly: 2026-12-09 05:00 (45 MB raw)
+2026-12-09 17:20:29 hourly: 2026-12-09 04:00 (43 MB raw)
+2026-12-09 17:20:39 hourly: 2026-12-09 03:00 (42 MB raw)
+2026-12-09 17:20:48 hourly: 2026-12-09 02:00 (43 MB raw)
+2026-12-09 17:20:58 hourly: 2026-12-09 01:00 (45 MB raw)
+2026-12-09 17:21:09 hourly: 2026-12-09 00:00 (47 MB raw)
+2026-12-09 17:21:09 [hourly] ok in 168s
+2026-12-09 17:21:16 bots: removed 1118 daily rows of 1587 automated pages
+2026-12-09 17:21:16 [bots] ok in 6s
+2026-12-09 17:21:21 titles: looked up 2901, 2192 have an English page
+2026-12-09 17:21:21 [titles] ok in 5s
+2026-12-09 17:21:29 adult: checked 1750 English titles, 12 adult
+2026-12-09 17:21:29 [adult] ok in 8s
+2026-12-09 17:21:36 bots: removed 196 daily rows of 1610 automated pages
+2026-12-09 17:21:36 [bots] ok in 6s
+2026-12-09 17:21:43 [spikes] ok in 6s
+2026-12-09 17:21:43 spikes: 14268 spikes, 600 stories in 2+ languages
+2026-12-09 17:21:43 [rising] ok in 0s
+2026-12-09 17:21:43 [pulse] ok in 0s
+---
+2026-12-10 07:06:33 [namespaces] ok in 0s
+2026-12-10 07:06:34 daily: 8 language-days to fetch
+2026-12-10 07:06:34 daily: +0 rows, 8 not published yet, 0 failed (retried next run)
+2026-12-10 07:06:34 [daily] ok in 0s
+2026-12-10 07:06:49 hourly: 2026-12-09 23:00 (49 MB raw)
+2026-12-10 07:07:02 hourly: 2026-12-09 22:00 (53 MB raw)
+2026-12-10 07:07:16 hourly: 2026-12-09 21:00 (55 MB raw)
+2026-12-10 07:07:29 hourly: 2026-12-09 20:00 (56 MB raw)
+2026-12-10 07:07:43 hourly: 2026-12-09 19:00 (57 MB raw)
+2026-12-10 07:07:57 hourly: 2026-12-09 18:00 (57 MB raw)
+2026-12-10 07:08:11 hourly: 2026-12-09 17:00 (57 MB raw)
+2026-12-10 07:08:26 hourly: 2026-12-09 16:00 (59 MB raw)
+2026-12-10 07:08:40 hourly: 2026-12-09 15:00 (58 MB raw)
+2026-12-10 07:08:41 [hourly] ok in 127s
+2026-12-10 07:08:48 bots: removed 101 daily rows of 1681 automated pages
+2026-12-10 07:08:48 [bots] ok in 7s
+2026-12-10 07:08:54 titles: looked up 1948, 1503 have an English page
+2026-12-10 07:08:54 [titles] ok in 6s
+2026-12-10 07:09:02 adult: checked 1000 English titles, 5 adult
+2026-12-10 07:09:03 [adult] ok in 8s
+2026-12-10 07:09:10 bots: removed 20 daily rows of 1691 automated pages
+2026-12-10 07:09:10 [bots] ok in 7s
+2026-12-10 07:09:16 [spikes] ok in 6s
+2026-12-10 07:09:17 spikes: 14268 spikes, 609 stories in 2+ languages
+2026-12-10 07:09:17 [rising] ok in 0s
+2026-12-10 07:09:17 [pulse] ok in 0s
+---
+2026-12-11 00:36:59 [namespaces] ok in 0s
+2026-12-11 00:36:59 daily: 16 language-days to fetch
+2026-12-11 00:36:59 daily: +7854 rows, 8 not published yet, 0 failed (retried next run)
+2026-12-11 00:36:59 [daily] ok in 1s
+2026-12-11 00:37:13 hourly: 2026-12-10 20:00 (52 MB raw)
+2026-12-11 00:37:24 hourly: 2026-12-10 19:00 (52 MB raw)
+2026-12-11 00:37:36 hourly: 2026-12-10 18:00 (52 MB raw)
+2026-12-11 00:37:47 hourly: 2026-12-10 17:00 (52 MB raw)
+2026-12-11 00:37:59 hourly: 2026-12-10 16:00 (53 MB raw)
+2026-12-11 00:38:11 hourly: 2026-12-10 15:00 (53 MB raw)
+2026-12-11 00:38:23 hourly: 2026-12-10 14:00 (52 MB raw)
+2026-12-11 00:38:34 hourly: 2026-12-10 13:00 (49 MB raw)
+2026-12-11 00:38:45 hourly: 2026-12-10 12:00 (48 MB raw)
+2026-12-11 00:38:56 hourly: 2026-12-10 11:00 (47 MB raw)
+2026-12-11 00:39:07 hourly: 2026-12-10 10:00 (46 MB raw)
+2026-12-11 00:39:17 hourly: 2026-12-10 09:00 (45 MB raw)
+2026-12-11 00:39:27 hourly: 2026-12-10 08:00 (43 MB raw)
+2026-12-11 00:39:36 hourly: 2026-12-10 07:00 (41 MB raw)
+2026-12-11 00:39:45 hourly: 2026-12-10 06:00 (39 MB raw)
+2026-12-11 00:39:54 hourly: 2026-12-10 05:00 (38 MB raw)
+2026-12-11 00:40:02 hourly: 2026-12-10 04:00 (38 MB raw)
+2026-12-11 00:40:11 hourly: 2026-12-10 03:00 (39 MB raw)
+2026-12-11 00:40:19 hourly: 2026-12-10 02:00 (36 MB raw)
+2026-12-11 00:40:28 hourly: 2026-12-10 01:00 (38 MB raw)
+2026-12-11 00:40:37 hourly: 2026-12-10 00:00 (41 MB raw)
+2026-12-11 00:40:38 [hourly] ok in 218s
+2026-12-11 00:40:45 bots: removed 669 daily rows of 1738 automated pages
+2026-12-11 00:40:45 [bots] ok in 7s
+2026-12-11 00:40:53 titles: looked up 3742, 2771 have an English page
+2026-12-11 00:40:53 [titles] ok in 8s
+2026-12-11 00:41:06 adult: checked 2097 English titles, 4 adult
+2026-12-11 00:41:07 [adult] ok in 13s
+2026-12-11 00:41:12 bots: removed 12 daily rows of 1748 automated pages
+2026-12-11 00:41:12 [bots] ok in 6s
+2026-12-11 00:41:19 [spikes] ok in 6s
+2026-12-11 00:41:19 spikes: 14285 spikes, 620 stories in 2+ languages
+2026-12-11 00:41:20 [rising] ok in 0s
+2026-12-11 00:41:20 [pulse] ok in 0s
+2026-12-11 00:41:20 series: fetching 320 pages
+2026-12-11 00:42:17 [series] ok in 58s
+2026-12-11 00:42:25 forecast test (sMAPE %): model 45.0, naive 48.8, seasonal naive 60.1
+2026-12-11 00:43:01 [forecast] ok in 43s
+---
+2026-12-11 15:44:30 [namespaces] ok in 0s
+2026-12-11 15:44:30 daily: 8 language-days to fetch
+2026-12-11 15:44:30 daily: +7827 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-11 15:44:30 [daily] ok in 0s
+2026-12-11 15:44:42 hourly: 2026-12-11 12:00 (45 MB raw)
+2026-12-11 15:44:51 hourly: 2026-12-11 11:00 (44 MB raw)
+2026-12-11 15:45:01 hourly: 2026-12-11 10:00 (43 MB raw)
+2026-12-11 15:45:10 hourly: 2026-12-11 09:00 (42 MB raw)
+2026-12-11 15:45:18 hourly: 2026-12-11 08:00 (40 MB raw)
+2026-12-11 15:45:27 hourly: 2026-12-11 07:00 (37 MB raw)
+2026-12-11 15:45:34 hourly: 2026-12-11 06:00 (34 MB raw)
+2026-12-11 15:45:42 hourly: 2026-12-11 05:00 (33 MB raw)
+2026-12-11 15:45:49 hourly: 2026-12-11 04:00 (33 MB raw)
+2026-12-11 15:45:57 hourly: 2026-12-11 03:00 (34 MB raw)
+2026-12-11 15:46:05 hourly: 2026-12-11 02:00 (35 MB raw)
+2026-12-11 15:46:13 hourly: 2026-12-11 01:00 (37 MB raw)
+2026-12-11 15:46:23 hourly: 2026-12-11 00:00 (39 MB raw)
+2026-12-11 15:46:32 hourly: 2026-12-10 23:00 (44 MB raw)
+2026-12-11 15:46:42 hourly: 2026-12-10 22:00 (48 MB raw)
+2026-12-11 15:46:54 hourly: 2026-12-10 21:00 (51 MB raw)
+2026-12-11 15:46:54 [hourly] ok in 144s
+2026-12-11 15:46:59 bots: removed 327 daily rows of 1791 automated pages
+2026-12-11 15:46:59 [bots] ok in 4s
+2026-12-11 15:47:05 titles: looked up 3567, 2884 have an English page
+2026-12-11 15:47:05 [titles] ok in 6s
+2026-12-11 15:47:12 adult: checked 1786 English titles, 4 adult
+2026-12-11 15:47:13 [adult] ok in 8s
+2026-12-11 15:47:16 [bots] ok in 3s
+2026-12-11 15:47:20 [spikes] ok in 3s
+2026-12-11 15:47:20 spikes: 14285 spikes, 634 stories in 2+ languages
+2026-12-11 15:47:20 [rising] ok in 0s
+2026-12-11 15:47:20 [pulse] ok in 0s
+2026-12-11 15:47:20 series: fetching 320 pages
+2026-12-11 15:49:02 [series] ok in 101s
+2026-12-11 15:49:07 forecast test (sMAPE %): model 44.7, naive 48.6, seasonal naive 59.4
+2026-12-11 15:49:30 [forecast] ok in 28s
+---
+2026-12-12 08:25:01 [namespaces] ok in 0s
+2026-12-12 08:25:01 daily: 8 language-days to fetch
+2026-12-12 08:25:02 daily: +7845 rows, 0 not published yet, 0 failed (retried next run)
+2026-12-12 08:25:02 [daily] ok in 0s
+2026-12-12 08:25:09 hourly: 2026-12-12 05:00 (32 MB raw)
+2026-12-12 08:25:16 hourly: 2026-12-12 04:00 (32 MB raw)
+2026-12-12 08:25:23 hourly: 2026-12-12 03:00 (33 MB raw)
+2026-12-12 08:25:30 hourly: 2026-12-12 02:00 (35 MB raw)
+2026-12-12 08:25:38 hourly: 2026-12-12 01:00 (37 MB raw)
+2026-12-12 08:25:46 hourly: 2026-12-12 00:00 (39 MB raw)
+2026-12-12 08:25:55 hourly: 2026-12-11 23:00 (43 MB raw)
+2026-12-12 08:26:05 hourly: 2026-12-11 22:00 (46 MB raw)
+2026-12-12 08:26:15 hourly: 2026-12-11 21:00 (47 MB raw)
+2026-12-12 08:26:25 hourly: 2026-12-11 20:00 (47 MB raw)
+2026-12-12 08:26:35 hourly: 2026-12-11 19:00 (47 MB raw)
+2026-12-12 08:26:45 hourly: 2026-12-11 18:00 (48 MB raw)
+2026-12-12 08:26:55 hourly: 2026-12-11 17:00 (49 MB raw)
+2026-12-12 08:27:05 hourly: 2026-12-11 16:00 (50 MB raw)
+2026-12-12 08:27:16 hourly: 2026-12-11 15:00 (49 MB raw)
+2026-12-12 08:27:26 hourly: 2026-12-11 14:00 (48 MB raw)
+2026-12-12 08:27:35 hourly: 2026-12-11 13:00 (46 MB raw)
+2026-12-12 08:27:36 [hourly] ok in 154s
+2026-12-12 08:27:40 bots: removed 281 daily rows of 1835 automated pages
+2026-12-12 08:27:40 [bots] ok in 4s
+2026-12-12 08:27:46 titles: looked up 3594, 2756 have an English page
+2026-12-12 08:27:46 [titles] ok in 6s
+2026-12-12 08:27:54 adult: checked 1956 English titles, 2 adult
+2026-12-12 08:27:55 [adult] ok in 8s
+2026-12-12 08:27:58 [bots] ok in 3s
+2026-12-12 08:28:02 [spikes] ok in 3s
+2026-12-12 08:28:02 spikes: 14289 spikes, 656 stories in 2+ languages
+2026-12-12 08:28:02 [rising] ok in 0s
+2026-12-12 08:28:02 [pulse] ok in 0s
+2026-12-12 08:28:02 series: fetching 320 pages
+2026-12-12 08:29:13 [series] ok in 71s
+2026-12-12 08:29:18 forecast test (sMAPE %): model 44.4, naive 48.6, seasonal naive 59.0
+2026-12-12 08:29:43 [forecast] ok in 30s
