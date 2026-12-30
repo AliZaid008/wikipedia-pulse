@@ -2,6 +2,10 @@
 
 **Live site:** https://alizaid008.github.io/wikipedia-pulse/
 
+![The last hour on eight Wikipedias](screenshots/dashboard.jpg)
+
+![Sudden spikes over the last 60 days](screenshots/spikes.jpg)
+
 A live data pipeline and dashboard over Wikipedia pageviews in eight languages: English, Arabic,
 Spanish, French, German, Russian, Japanese and Portuguese. Every hour it downloads the newest
 pageview data, finds pages whose readership suddenly jumps, forecasts the next week of views,
